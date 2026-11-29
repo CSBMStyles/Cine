@@ -7,7 +7,10 @@
     "build": "ng build",
     "watch": "ng build --watch --configuration development",
     "test": "ng test",
-    "lint": "ng lint"
+    "lint": "ng lint",
+    "prestart": "node scripts/generate-env.mjs",
+    "prebuild": "node scripts/generate-env.mjs",
+    "pretest": "node scripts/generate-env.mjs"
   },
   "private": true,
   "packageManager": "npm@11.19.1",

@@ -3,6 +3,7 @@ import { provideHttpClient } from '@angular/common/http';
 import { provideRouter } from '@angular/router';
 import { providePrimeNG } from 'primeng/config';
 import Aura from '@primeuix/themes/aura';
+import { environment } from '../environments/environment';
 import { routes } from './app.routes';
 
 export const appConfig: ApplicationConfig = {
@@ -12,8 +13,8 @@ export const appConfig: ApplicationConfig = {
     provideHttpClient(),
     providePrimeNG({
       theme: { preset: Aura },
-      // La clave Community se configura en el entorno local; no se versiona.
-      license: '',
+      // Se genera desde .env.local / PRIMEUI_LICENSE; no se versiona.
+      license: environment.primeUiLicense,
     }),
   ],
 };
