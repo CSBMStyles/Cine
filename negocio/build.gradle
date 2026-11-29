@@ -47,3 +47,7 @@ test {
     // spring.profiles.include de main y rompe datasource/mail (verificado).
     environment "JWT_SECRET", "test-jwt-secret-32-bytes-minimo-1234"
 }
+
+bootJar {
+    archiveFileName = 'app.jar'
+}

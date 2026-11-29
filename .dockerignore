@@ -1,0 +1,32 @@
+# Git and IDE metadata
+.git
+.gitignore
+.gradle
+.idea
+.vscode
+.DS_Store
+**/.DS_Store
+
+# Local build outputs
+build
+**/build
+negocio/src/test
+
+# Local-only artifacts and documentation
+graphify-out
+image
+bruno-unicine
+docs
+readme
+readme.md
+.opencode
+.agents
+.claude
+.github
+
+# Secrets and local environment
+**/application-secrets.properties
+**/*.secrets
+.env
+.env.*
+!.env.example
