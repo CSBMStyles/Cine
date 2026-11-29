@@ -40,6 +40,17 @@ Example:
 feat(coupon): add CuponServicio with extended queries and tests
 ```
 
+## requerimientos
+
+La fuente canónica de requerimientos vive en Notion: `Documentacion Proyecto Cine / 0. Requerimientos / Requerimientos UniCine`.
+
+- Antes de revisar, planear o modificar comportamiento, identifica los IDs `RF-*`, `RNF-*`, `RN-*` o `RC-*` afectados.
+- Si el comportamiento no tiene requerimiento, crea una propuesta en estado `Propuesto` antes de implementar.
+- Un requerimiento `Must` debe estar `Aprobado` para iniciar y `Verificado` para cerrar; los `Should` y `Could` son advisory.
+- Todo cambio de comportamiento actualiza la evidencia (endpoint, test, ruta) y el estado del requerimiento.
+- No dupliques reglas de negocio en tareas, README o comentarios: enlaza el ID.
+- Si Notion y el código entran en conflicto, repórtalo; no elijas en silencio.
+
 ## skills-configuration
 
 This project uses a hybrid skill setup: global skills for universal tooling and project-local skills for stack-specific tasks.
