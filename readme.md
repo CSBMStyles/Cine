@@ -1,254 +1,205 @@
 # Proyecto UniCine
 
-Es una aplicación web desarrollada con **Spring Boot** que ofrece una plataforma integral para la gestión y experiencia de usuario en cines a nivel nacional en Colombia. Esta aplicación tiene como objetivo centralizar la información de múltiples salas de cine, permitiendo a los usuarios consultar carteleras, reservar entradas y gestionar sus experiencias cinematográficas de manera eficiente y amigable.
+Backend REST para la gestión de una cadena de cines: cartelera, teatros, salas, funciones, compras, pagos, confitería, cupones, imágenes y usuarios.
 
 > [!CAUTION]
-> En caso de existir alguna entidad real con el mismo nombre de la plataforma, esta aplicación no pretende representarla ni está afiliada de ninguna manera a dicha entidad. Cualquier similitud con nombres, marcas o servicios reales es pura coincidencia.
+> Cualquier similitud con una entidad real es coincidencia. El proyecto no está afiliado a ninguna marca o empresa.
 
 ---
 
-## Resumen del Proyecto
+## Stack
 
-**UniCine** es un backend REST construido con Spring Boot 3.5.15 y Java 21. El módulo principal (`negocio`) implementa toda la lógica de negocio de una cadena de cines nacional, cubriendo:
-
-- Gestión de **películas**, **funciones** y **carteleras**
-- Administración de **teatros**, **salas** y **distribución de sillas**
-- Compra y reserva de **entradas** y **confitería**
-- Gestión de **usuarios** (clientes y administradores)
-- Sistema de **cupones** y **colecciones** de descuento
-- Integración con **ImageKit** para manejo de imágenes
-- Envío de **correos electrónicos** transaccionales
-- Generación de **códigos QR** para entradas
-- Programación de tareas automáticas (e.g. actualización de estado de películas)
-
----
-
-## Estructura del Proyecto
-
-```
-unicine-i/                          ← Proyecto raíz (Gradle multi-módulo)
-├── build.gradle                    ← Configuración global de Gradle
-├── settings.gradle                 ← Define el módulo 'negocio'
-├── readme.md                       ← Este archivo
-├── readme/images/                  ← Imágenes de la documentación
-└── negocio/                        ← Módulo principal (Spring Boot)
-    ├── build.gradle                ← Dependencias del módulo
-    └── src/
-        ├── main/
-        │   ├── java/com/unicine/
-        │   │   ├── Main.java                        ← Punto de entrada Spring Boot
-        │   │   ├── api/response/
-        │   │   │   └── Respuesta.java               ← Envoltorio genérico de respuestas API
-        │   │   ├── entity/                          ← Entidades JPA (dominio)
-        │   │   │   ├── Persona.java                 ← Clase base de personas
-        │   │   │   ├── Administrador.java
-        │   │   │   ├── AdministradorTeatro.java
-        │   │   │   ├── Cliente.java
-        │   │   │   ├── Ciudad.java
-        │   │   │   ├── Teatro.java
-        │   │   │   ├── Sala.java
-        │   │   │   ├── DistribucionSilla.java
-        │   │   │   ├── Pelicula.java
-        │   │   │   ├── PeliculaDisposicion.java
-        │   │   │   ├── Funcion.java
-        │   │   │   ├── FuncionEsquema.java
-        │   │   │   ├── Horario.java
-        │   │   │   ├── Compra.java
-        │   │   │   ├── CompraConfiteria.java
-        │   │   │   ├── Confiteria.java
-        │   │   │   ├── Entrada.java
-        │   │   │   ├── Cupon.java
-        │   │   │   ├── CuponCliente.java
-        │   │   │   ├── Coleccion.java
-        │   │   │   ├── Imagen.java
-        │   │   │   ├── composed/                    ← Claves compuestas (@EmbeddedId)
-        │   │   │   │   ├── ColeccionCompuesta.java
-        │   │   │   │   └── PeliculaDisposicionCompuesta.java
-        │   │   │   └── interfaced/
-        │   │   │       └── Imagenable.java          ← Interfaz para entidades con imágenes
-        │   │   ├── enumeration/                     ← Enumeraciones del dominio
-        │   │   │   ├── EstadoPelicula.java
-        │   │   │   ├── EstadoPropio.java
-        │   │   │   ├── FormatoPelicula.java
-        │   │   │   ├── GeneroPelicula.java
-        │   │   │   ├── MedioPago.java
-        │   │   │   ├── TipoSala.java
-        │   │   │   └── TipoUsuario.java
-        │   │   ├── repository/                      ← Repositorios Spring Data JPA
-        │   │   │   ├── AdministradorRepo.java
-        │   │   │   ├── AdministradorTeatroRepo.java
-        │   │   │   ├── CiudadRepo.java
-        │   │   │   ├── ClienteRepo.java
-        │   │   │   ├── ColeccionRepo.java
-        │   │   │   ├── CompraConfiteriaRepo.java
-        │   │   │   ├── CompraRepo.java
-        │   │   │   ├── ConfiteriaRepo.java
-        │   │   │   ├── CuponClienteRepo.java
-        │   │   │   ├── CuponRepo.java
-        │   │   │   ├── DistribucionSillaRepo.java
-        │   │   │   ├── EntradaRepo.java
-        │   │   │   ├── FuncionEsquemaRepo.java
-        │   │   │   ├── FuncionRepo.java
-        │   │   │   ├── HorarioRepo.java
-        │   │   │   ├── ImagenRepo.java
-        │   │   │   ├── PeliculaDisposicionRepo.java
-        │   │   │   ├── PeliculaRepo.java
-        │   │   │   ├── SalaRepo.java
-        │   │   │   └── TeatroRepo.java
-        │   │   ├── service/                         ← Lógica de negocio (servicios)
-        │   │   │   ├── interfaces (Servicios, e.g. CiudadServicio, TeatroServicio …)
-        │   │   │   ├── implementaciones (*ServicioImp.java)
-        │   │   │   └── extend/                      ← Servicios especializados
-        │   │   │       ├── auth/AuthenticationService.java   ← Autenticación de usuarios
-        │   │   │       ├── image/ImageKitService.java        ← Integración ImageKit CDN
-        │   │   │       ├── mail/EmailService.java            ← Envío de correos (SMTP)
-        │   │   │       └── state/EstadoPeliculaService.java  ← Tarea programada de estados
-        │   │   ├── transfer/                        ← Objetos de transferencia de datos
-        │   │   │   ├── data/                        ← DTOs
-        │   │   │   │   ├── DetalleCompraDTO.java
-        │   │   │   │   ├── DetalleFuncionesDTO.java
-        │   │   │   │   ├── DetallePeliculaHorarioDTO.java
-        │   │   │   │   ├── DetalleSillaDTO.java
-        │   │   │   │   └── FuncionInterseccionDTO.java
-        │   │   │   ├── mapper/                      ← Mapeadores DTO ↔ Entidad
-        │   │   │   │   ├── DetalleFuncionMapper.java
-        │   │   │   │   └── FuncionInterseccionMapper.java
-        │   │   │   ├── projetion/                   ← Proyecciones de consultas JPQL
-        │   │   │   │   └── DetalleFuncionesProjection.java
-        │   │   │   └── record/
-        │   │   │       └── VersionArchivo.java       ← Record para versión de archivo (ImageKit)
-        │   │   └── util/                            ← Utilidades transversales
-        │   │       ├── config/
-        │   │       │   ├── ImageKitConfig.java       ← Configuración del cliente ImageKit
-        │   │       │   └── TaskSchedulerConfig.java  ← Configuración del scheduler de tareas
-        │   │       ├── funtional/image/
-        │   │       │   ├── ProcesadorImagen.java     ← Procesamiento y redimensión de imágenes
-        │   │       │   └── RefactorizadorRuta.java   ← Reescritura de rutas de imágenes
-        │   │       ├── initializer/
-        │   │       │   ├── HorarioDescuentoInit.java ← Inicialización de descuentos por horario
-        │   │       │   └── SalaPrecioInit.java       ← Inicialización de precios de sala
-        │   │       └── validation/
-        │   │           ├── annotation/
-        │   │           │   ├── MultiPattern.java            ← Anotación de validación multi-regex
-        │   │           │   └── MultiPatternValidator.java
-        │   │           └── attributes/              ← Validadores de atributos por entidad
-        │   │               ├── CiudadAtributoValidator.java
-        │   │               ├── DistribucionAtributoValidator.java
-        │   │               ├── PeliculaAtributoValidator.java
-        │   │               ├── PersonaAtributoValidator.java
-        │   │               ├── SalaAtributoValidator.java
-        │   │               └── TeatroAtributoValidator.java
-        │   └── resources/
-        │       ├── application.properties           ← Configuración principal (DB, JPA, Mail)
-        │       └── logback-spring.xml               ← Configuración de logging
-        └── test/
-            ├── java/com/unicine/test/
-            │   ├── repository/                      ← Tests de repositorios (17 clases)
-            │   └── service/                         ← Tests de servicios (13 clases)
-            └── resources/
-                └── dataset.sql                      ← Dataset de prueba SQL
-```
-
----
-
-## Tecnologías Utilizadas
-
-| Tecnología | Versión | Uso |
-|---|---|---|
-| Java | 21 | Lenguaje principal |
-| Spring Boot | 3.3.4 | Framework web y de inyección de dependencias |
-| Spring Data JPA | (incluido) | Acceso a datos con Hibernate |
-| Spring Validation | (incluido) | Validación de entidades y DTOs |
-| Spring Boot DevTools | (incluido) | Recarga en caliente en desarrollo |
-| Spring Boot Mail | 3.4.0 | Envío de correos transaccionales |
-| MySQL | 8.0.x | Base de datos relacional |
-| Lombok | (incluido) | Reducción de código boilerplate |
-| ImageKit Java SDK | 2.0.1 | CDN y gestión de imágenes |
-| ZXing | 3.5.3 | Generación de códigos QR |
-| Thumbnailator | 0.4.20 | Redimensión de imágenes |
-| Jasypt | 1.9.3 | Cifrado de propiedades sensibles |
-| Gson | 2.10.1 | Serialización/deserialización JSON |
-| Gradle (Groovy DSL) | (multi-módulo) | Sistema de construcción |
-| JUnit 5 | (incluido) | Pruebas unitarias e integración |
-
----
-
-## Capas de la Arquitectura
-
-```
-┌─────────────────────────────────────┐
-│          API / Controllers          │  ← (pendiente de implementar)
-├─────────────────────────────────────┤
-│         Services (Negocio)          │  ← Lógica de negocio ✅
-├─────────────────────────────────────┤
-│        Repositories (JPA)           │  ← Acceso a datos ✅
-├─────────────────────────────────────┤
-│         Entities / Domain           │  ← Modelo de dominio ✅
-├─────────────────────────────────────┤
-│    MySQL Database (unicine_db)      │  ← Persistencia ✅
-└─────────────────────────────────────┘
-       Servicios externos:
-       - ImageKit (CDN de imágenes)
-       - SMTP (correo electrónico)
-```
-
-> [!NOTE]
-> La capa de controladores REST (endpoints HTTP) aún no ha sido implementada. El proyecto tiene el backend de negocio completamente funcional, listo para exponer una API REST.
-
----
-
-## Estado Actual del Desarrollo
-
-| Componente | Estado |
+| Tecnología | Versión / uso |
 |---|---|
-| Entidades JPA (21 entidades) | ✅ Implementado |
-| Repositorios Spring Data (20 repos) | ✅ Implementado |
-| Servicios de negocio (10+ servicios) | ✅ Implementado |
-| DTOs y Proyecciones | ✅ Implementado |
-| Validaciones personalizadas | ✅ Implementado |
-| Servicio de imágenes (ImageKit) | ✅ Implementado |
-| Servicio de correo (SMTP) | ✅ Implementado |
-| Generación de QR (ZXing) | ✅ Implementado |
-| Tareas programadas (Scheduler) | ✅ Implementado |
-| Tests de repositorios | ✅ Implementado (17 clases) |
-| Tests de servicios | ✅ Implementado (13 clases) |
-| Controladores REST (API HTTP) | ⏳ Pendiente |
-| Autenticación/Seguridad (JWT/OAuth) | ⏳ Pendiente |
-| Frontend | ⏳ Pendiente |
+| Java | 21 |
+| Spring Boot | 3.5.15 |
+| Spring Security + JWT | Resource server HS256, roles y ownership |
+| MySQL | 8.0 |
+| Gradle | 8.10.1, multi-módulo (`negocio`) |
+| Docker + Compose | Entorno reproducible de backend y MySQL |
+| ImageKit | CDN y gestión de imágenes |
+| Mercado Pago | Checkout Pro, webhook HMAC y conciliación |
+| Springdoc | Swagger UI / OpenAPI |
+| JUnit 5 | 760 tests en la suite actual |
 
 ---
 
-## Ejecucion
+## Inicio rápido con Docker (recomendado)
 
-### Elementos Necesarios
+### Requisitos
 
-#### MySQL
+- Docker Desktop en macOS/Windows, o Docker Engine + Compose en Linux.
+- 4 GB de RAM libre.
+- Puertos libres: `8080` (API), `3306` (MySQL solo localhost) y `8081` (Adminer opcional).
 
-Descarge la ultima version del programa: `MySQL` [🔗](https://www.mysql.com/). En el proceso del desarrollo se implemento con la `8.0.35` pero no deberia existir problemas de compatibiliad en futuro se planteará la necesidad de implimentar docker para evitar estos problemas, dependiendo de como escale el proyecto.
+> Si no tienes Docker en macOS, instala Docker Desktop desde [docker.com](https://www.docker.com/products/docker-desktop/) o usa Colima. La guía paso a paso está en **Despliegue con Docker (8.x)** de Notion.
 
-> [!IMPORTANT]
-> 1. Realize el proceso de instalación normalmente llegando al punto donde pregunte por el método de autenticación marque Legacy Authentication Method (MySQL 5.x Compatibility).
+### 1. Configurar variables
 
-![Configuración de autenticación MySQL](readme/images/mysql.png)
+```bash
+cp .env.example .env
+chmod 600 .env
+```
 
+Completa `.env` con las credenciales reales. **No lo subas al repositorio.**
 
-> [!NOTE]
-> 2, Es necesario asignarle al root una contraseña que en caso de no hacerlo puede presentar problemar en la configuracion del archivo: `application.properties` [🔗](https://github.com/CSBMStyles/Cine/blob/main/negocio/src/main/resources/application.properties) o de otro tipo.
+### 2. Levantar los servicios
 
+```bash
+docker compose up --build -d
+docker compose logs -f backend
+```
 
-#### JDK
+### 3. Abrir
 
-Descargue el `JDK-21` en el enlace: [🔗](https://adoptium.net/es/) 
+| Recurso | URL |
+|---|---|
+| API | http://localhost:8080 |
+| Swagger UI | http://localhost:8080/swagger-ui.html |
+| Health | http://localhost:8080/actuator/health |
+| Adminer (opcional) | `docker compose --profile tools up -d adminer` → http://localhost:8081 |
 
-> [!NOTE]
-> la version especifica es por el tema de las dependencias la configuracion esta en el `build.gradle` [🔗](https://github.com/CSBMStyles/Cine/blob/main/build.gradle)
+### 4. Comandos frecuentes
 
-### Entorno de Trabajo
+```bash
+docker compose ps
+docker compose logs -f backend
+docker compose restart backend
+docker compose down        # conserva la base de datos
+docker compose down -v     # borra el volumen y reinicia la base
+docker compose build --no-cache
+docker compose config      # valida la configuración
+```
 
-En el caso de utilizar el IDE **Intellij Idea Ultimate**, no presenta problema en el proyecto ya que este cuenta con las extensiones necesarias pre-instaladas para trabajar.
+El perfil `docker` crea el esquema con Hibernate y carga `data-dev.sql` para demo. **No usar ese perfil como producción.**
 
-> [!IMPORTANT]
-> En el caso de utilizar el IDE **Visual Studio Code**, necesitamos instalar extensiones para trabajar con **Spring Boot**, afortunadamente existe un paquete que nos facilita el trabajo: `Spring Boot Extension Pack` [🔗](https://marketplace.visualstudio.com/items?itemName=vmware.vscode-boot-dev-pack)
+---
 
-> [!TIP]
-> Ultimadamente al importar el proyecto en el IDE es necesario esperar un tiempo a que se inice el JDK e instalen las dependencias del `Gradle:Groovy`
+## Configuración
+
+| Variable | Uso |
+|---|---|
+| `MYSQL_ROOT_PASSWORD` | Password root del contenedor MySQL |
+| `MYSQL_PASSWORD` | Password del usuario `unicine_app` |
+| `JWT_SECRET` | Firma HS256, mínimo 32 bytes |
+| `SPRING_MAIL_*` | SMTP (host, puerto, usuario, password) |
+| `IMAGEKIT_*` | Public key, private key y URL endpoint |
+| `MERCADOPAGO_*` | Access token, public key y webhook secret |
+| `APP_BASE_URL` | URL pública del backend |
+
+Los secretos locales fuera de Docker viven en:
+
+```text
+~/.config/unicine/application-secrets.properties
+```
+
+Ese archivo tiene permisos `600` y nunca se empaqueta en el JAR.
+
+---
+
+## API
+
+- Swagger UI: `/swagger-ui.html`
+- OpenAPI: `/v3/api-docs`
+- Health: `/actuator/health`
+- Rutas públicas de catálogo: `GET /api/peliculas`, `/api/funciones`, `/api/ciudades`, `/api/teatros`, `/api/salas`, etc.
+- Autenticación: `POST /api/auth/registro`, `POST /api/auth/login`, `POST /api/auth/refresh`.
+
+La matriz de permisos por rol está documentada en Notion: **Matriz de permisos por rol (5.2)**.
+
+---
+
+## Tests
+
+La suite usa una base separada (`unicinep_test`) para no chocar con los datos demo del backend:
+
+```bash
+docker compose --profile test up -d mysql-test
+set -a; source .env; set +a
+
+SPRING_DATASOURCE_URL='jdbc:mysql://localhost:3307/unicinep_test?useSSL=false&allowPublicKeyRetrieval=true&serverTimezone=America/Bogota' \
+SPRING_DATASOURCE_USERNAME=unicine_app \
+SPRING_DATASOURCE_PASSWORD="$MYSQL_PASSWORD" \
+./gradlew :negocio:test
+```
+
+Si necesitas reiniciar la base de tests:
+
+```bash
+docker compose --profile test down -v
+```
+
+Resultado de referencia: **760 tests / 0 fallos / 0 errores / 28 skipped**.
+
+---
+
+## Desarrollo nativo (opcional)
+
+Solo si quieres ejecutar Gradle fuera de Docker:
+
+1. Instala JDK 21.
+2. Levanta MySQL con `docker compose up -d mysql` (ya no hace falta instalar MySQL manualmente).
+3. Crea `~/.config/unicine/application-secrets.properties` con la plantilla `negocio/src/main/resources/application-secrets.example.properties`.
+4. Ejecuta:
+
+```bash
+./gradlew :negocio:bootRun --args='--spring.profiles.active=dev'
+```
+
+El perfil `dev` reinicia el esquema y carga datos demo.
+
+---
+
+## Estructura
+
+```text
+Cine/
+├── Dockerfile
+├── compose.yaml
+├── .dockerignore
+├── .env.example
+├── build.gradle / settings.gradle
+├── negocio/
+│   ├── build.gradle
+│   └── src/
+│       ├── main/java/com/unicine/
+│       │   ├── api/controller/     ← 23 controllers REST
+│       │   ├── entity/             ← 26 entidades JPA
+│       │   ├── repository/         ← 26 repositorios
+│       │   ├── service/            ← servicios de negocio
+│       │   ├── security/           ← JWT, principal y conversión
+│       │   ├── transfer/           ← DTOs, mappers y projections
+│       │   └── util/               ← configuración, validación y soporte
+│       └── main/resources/
+│           ├── application.properties
+│           ├── application-dev.properties
+│           ├── application-docker.properties
+│           ├── application-prod.properties
+│           └── data-dev.sql
+└── docs/
+```
+
+---
+
+## Producción
+
+Antes de desplegar en un VPS:
+
+- Migraciones versionadas (Flyway/Liquibase) y `ddl-auto=none`.
+- Reverse proxy con TLS (Caddy/Nginx).
+- Backups programados fuera del servidor.
+- Secretos en variables de entorno o gestor de secretos.
+- MySQL sin puerto público.
+- Healthchecks y reinicio automático.
+
+Guía completa: **Despliegue con Docker (8.x)** en Notion.
+
+---
+
+## Documentación
+
+- Documentación del proyecto: workspace **Documentacion Proyecto Cine**.
+- Guía de despliegue: [Despliegue con Docker (8.x)](https://app.notion.com/p/427fe4bf7d90819090c0cb4b44796634).
+- Convenciones de código: `SPEC.md`.
+- Reglas para agentes: `AGENTS.md`.
+- Grafo de dependencias: `graphify-out/GRAPH_REPORT.md`.
