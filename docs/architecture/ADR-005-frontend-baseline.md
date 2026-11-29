@@ -135,7 +135,7 @@ Workspace creado en `frontend/` con Angular CLI 22.3.0 y Node 24.22.3:
 - `ng serve --proxy-config proxy.conf.json`: `GET /api/ciudades` responde 200 con las 5 ciudades demo.
 - Tailwind 4 con `@import 'tailwindcss'` y PrimeNG 22 con tema Aura; el prototipo usa un `p-button`.
 - Playwright: la app carga sin errores; el botón “Probar API” muestra Armenia, Pereira, Cali, Bogotá y Choco. Único warning: `PrimeUI license is not configured`.
-- La clave PrimeUI Community se inyecta en el bootstrap/entorno en 7.1/7.2; el prototipo compila con `license` vacío y no la versiona.
+- La clave PrimeUI Community se pega en `frontend/.env.local` (`PRIMEUI_LICENSE=`); `scripts/generate-env.mjs` genera `src/environments/environment.local.ts` y `app.config.ts` la consume. Ambos archivos locales están ignorados por Git.
 
 ## Referencias
 

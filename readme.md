@@ -126,7 +126,7 @@ npm start
 - Lint: `npm run lint`
 - Tests: `npm test -- --watch=false`
 
-La clave de PrimeUI Community se configura en el entorno local y no se versiona. El detalle del baseline está en `docs/architecture/ADR-005-frontend-baseline.md`.
+La clave de PrimeUI Community se pega en `frontend/.env.local` (`PRIMEUI_LICENSE=`) y no se versiona. El detalle del baseline está en `docs/architecture/ADR-005-frontend-baseline.md`.
 
 ## Tests
 

@@ -30,7 +30,11 @@ npm test -- --watch=false
 
 ## Licencia PrimeUI
 
-La clave **Community** se configura en el bootstrap de PrimeNG desde el entorno local. No se versiona en el repositorio.
+1. Copia `.env.example` a `.env.local`.
+2. Pega la clave Community en `PRIMEUI_LICENSE=`.
+3. Ejecuta `npm start` o `npm run build`; el script `scripts/generate-env.mjs` genera `src/environments/environment.local.ts`.
+
+`.env.local` y `environment.local.ts` están ignorados por Git. No publiques la clave.
 
 ## Baseline
 
