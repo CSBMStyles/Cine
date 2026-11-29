@@ -41,8 +41,12 @@ bin
 # Visual Studio Code
 .vscode
 
-# Archivos especificos
-negocio/src/main/resources/application-secrets.properties
+# Secretos locales (tarea 1.7)
+**/application-secrets.properties
+**/*.secrets
+.env
+.env.*
+!.env.example
 .github/java-upgrade/
 
 # macOS
