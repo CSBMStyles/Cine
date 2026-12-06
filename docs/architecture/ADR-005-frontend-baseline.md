@@ -19,9 +19,9 @@ La licencia **PrimeUI Community** está activa: 4 asientos, válida hasta 2027-1
 | Framework | **Angular 22.3.x** (última estable) |
 | Runtime | **Node 24.22.3** (Angular 22 exige `^22.22.3 || ^24.15.0 || >=26`) |
 | Package manager | **npm** (incluido con Node; lockfile `package-lock.json`) |
-| Lenguaje | TypeScript 6.0.x, RxJS 7.4.x |
+| Lenguaje | TypeScript 6.0.x, RxJS 7.8.x |
 | UI | **PrimeNG 22.1.x** + `@primeuix/themes` (Aura) + `primeicons` |
-| Estilos | **Tailwind CSS 4.3.x**, configuración CSS-first |
+| Estilos | **Tailwind CSS 4.3.x**, configuración CSS-first; **PrimeFlex descartado** |
 | Estado | Signals + `resource()`; **Signal Forms** para formularios nuevos |
 | HTTP | `provideHttpClient` + interceptores de autenticación y errores |
 | Routing | Rutas standalone, lazy loading y guards por rol |
@@ -49,6 +49,14 @@ El frontend tiene su propio ciclo de vida (`npm`, Angular CLI, bundler y tests).
 | `environment.production.ts` | build de producción | `true` | `/api` |
 
 `angular.json` reemplaza `environment.ts` por `environment.production.ts` en la configuración de producción. Ambos importan la licencia PrimeUI desde `environment.local.ts`, generado por `scripts/generate-env.mjs` e ignorado por Git. Sin `.env.local` el build funciona con licencia vacía.
+
+### Tema y estilos
+
+- Preset Aura con primario teal en `src/app/core/theme/unicine-preset.ts`, aplicado desde `providePrimeNG`.
+- Modo oscuro por clase: `darkModeSelector: '.app-dark'` y `class="app-dark"` en `<html>`; `color-scheme: dark`.
+- Puente de tokens en `styles.css`: `--color-brand` y `--color-brand-contrast` referencian `--p-primary-color` y `--p-primary-contrast-color`, por lo que `bg-brand` y `text-brand` siguen al tema de PrimeNG.
+- PrimeFlex no se instala: Tailwind 4 cubre layout y utilidades; dos sistemas de clases solapados encarecen el mantenimiento.
+- Componente de referencia: `src/app/shared/ui/page-header/` (`p-tag` + Tailwind) con test en Vitest.
 
 ### Errores
 

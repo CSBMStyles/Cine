@@ -45,6 +45,14 @@ src/app/
 
 Los servicios de API viven en `core/api/` y consumen `environment.apiBaseUrl`.
 
+## Tema y estilos
+
+- **PrimeNG:** preset Aura personalizado con primario teal en `src/app/core/theme/unicine-preset.ts`.
+- **Modo oscuro:** `darkModeSelector: '.app-dark'` y clase `app-dark` en `<html>`; `color-scheme: dark`.
+- **Tokens:** `--color-brand` y `--color-brand-contrast` en `styles.css` mapean `--p-primary-color` y `--p-primary-contrast-color`; quedan disponibles como utilidades Tailwind (`bg-brand`, `text-brand`).
+- **PrimeFlex no se instala:** Tailwind 4 cubre layout y utilidades; mantener ambos duplicaría responsabilidades.
+- **Componente de referencia:** `src/app/shared/ui/page-header/` combina `p-tag` de PrimeNG con utilidades Tailwind y tiene test en Vitest.
+
 ## Proxy
 
 `proxy.conf.json` redirige `/api` al backend local. Para producción, el frontend se sirve detrás del mismo origen que la API.
