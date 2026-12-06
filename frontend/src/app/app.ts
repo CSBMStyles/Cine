@@ -1,9 +1,10 @@
 import { Component, inject, signal } from '@angular/core';
 import { ButtonModule } from 'primeng/button';
 import { CiudadesService, Ciudad } from './core/api/ciudades.service';
+import { PageHeader } from './shared/ui/page-header/page-header';
 
 @Component({
-  imports: [ButtonModule],
+  imports: [ButtonModule, PageHeader],
   selector: 'app-root',
   styleUrl: './app.css',
   templateUrl: './app.html',
@@ -11,7 +12,6 @@ import { CiudadesService, Ciudad } from './core/api/ciudades.service';
 export class App {
   private readonly ciudadesService = inject(CiudadesService);
 
-  protected readonly title = signal('UniCine');
   protected readonly ciudades = signal<Ciudad[]>([]);
   protected readonly cargando = signal(false);
   protected readonly error = signal<string | null>(null);
