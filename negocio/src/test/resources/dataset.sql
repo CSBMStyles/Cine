@@ -258,9 +258,9 @@ insert into funcion_esquema (id, esquema_temporal, disponibles, mantenimiento, o
             ["D", "D", " ", "D", "D", "D", "D", "D", "D", " ", "D", "D"]
         ]', 112, 0, 0, 7);
 
-insert into cupon (descuento, id, fecha_vencimiento, criterio, descripcion) values (0.15, 1, "2026-12-25T20:00:00", "Primer registro", "Cupon del 15% de descuento por registrarse por primera vez en nuestra plataforma");
-insert into cupon (descuento, id, fecha_vencimiento, criterio, descripcion) values (0.1, 2, "2026-12-19T15:45:00", "Primera compra", "Cupon del 10% de descuento por realizar una primera compra por medio de nuestra plataforma");
-insert into cupon (descuento, id, fecha_vencimiento, criterio, descripcion) values (0.25, 4, "2026-11-30T10:00:00", "Sin asignaciones", "Cupon del 25% de descuento sin asignaciones a clientes");
+insert into cupon (descuento, id, fecha_vencimiento, criterio, descripcion) values (0.15, 1, DATE_ADD(NOW(), INTERVAL 30 DAY), "Primer registro", "Cupon del 15% de descuento por registrarse por primera vez en nuestra plataforma");
+insert into cupon (descuento, id, fecha_vencimiento, criterio, descripcion) values (0.1, 2, DATE_ADD(NOW(), INTERVAL 60 DAY), "Primera compra", "Cupon del 10% de descuento por realizar una primera compra por medio de nuestra plataforma");
+insert into cupon (descuento, id, fecha_vencimiento, criterio, descripcion) values (0.25, 4, DATE_ADD(NOW(), INTERVAL 90 DAY), "Sin asignaciones", "Cupon del 25% de descuento sin asignaciones a clientes");
 
 insert into cupon_cliente (cliente_cedula, cupon_id, estado, id) values (1005000055, 1, 1, 1);
 insert into cupon_cliente (cliente_cedula, cupon_id, estado, id) values (1006000044, 2, 0, 2);

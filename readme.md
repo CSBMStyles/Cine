@@ -71,7 +71,26 @@ docker compose build --no-cache
 docker compose config      # valida la configuración
 ```
 
-El perfil `docker` crea el esquema con Hibernate y carga `data-dev.sql` para demo. **No usar ese perfil como producción.**
+El perfil `docker` aplica las migraciones de Flyway y carga `data-dev.sql` para demo. **No usar ese perfil como producción.**
+
+---
+
+## Base de datos y migraciones
+
+Flyway es la fuente de verdad del esquema. Las migraciones viven en:
+
+```text
+negocio/src/main/resources/db/migration
+```
+
+- `V1__baseline.sql` crea las 29 tablas y FKs.
+- `V2__indices_login_listados.sql` añade los índices de login y listados.
+- Una migración nueva se llama `V3__descripcion.sql`, `V4__...` y **no se edita** después de aplicada.
+- `dev`, `docker` y `prod` usan `spring.jpa.hibernate.ddl-auto=validate`.
+- Los tests desactivan Flyway (`FLYWAY_ENABLED=false`) y conservan su esquema con `dataset.sql`.
+- En producción, backup verificado antes de migrar; rollback por restore o migración correctiva.
+
+Si una base existente no tiene `flyway_schema_history`, se basela una vez después de un backup. El volumen demo de Docker se puede reiniciar con `docker compose down -v`.
 
 ---
 
@@ -165,7 +184,7 @@ Solo si quieres ejecutar Gradle fuera de Docker:
 ./gradlew :negocio:bootRun --args='--spring.profiles.active=dev'
 ```
 
-El perfil `dev` reinicia el esquema y carga datos demo.
+El perfil `dev` aplica las migraciones de Flyway y carga datos demo.
 
 ---
 
