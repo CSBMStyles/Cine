@@ -109,6 +109,25 @@ La matriz de permisos por rol está documentada en Notion: **Matriz de permisos 
 
 ---
 
+## Frontend Angular
+
+El frontend vive en `frontend/` y **no** es un módulo Gradle. Stack: Angular 22, PrimeNG 22 (licencia Community) y Tailwind 4.
+
+```bash
+cd frontend
+npm ci
+npm start
+```
+
+- App: http://localhost:4200
+- Proxy `/api` → http://localhost:8080 (`proxy.conf.json`)
+- Node: 24.22.3 (`.node-version` / `.nvmrc`)
+- Build: `npm run build`
+- Lint: `npm run lint`
+- Tests: `npm test -- --watch=false`
+
+La clave de PrimeUI Community se pega en `frontend/.env.local` (`PRIMEUI_LICENSE=`) y no se versiona. El detalle del baseline está en `docs/architecture/ADR-005-frontend-baseline.md`.
+
 ## Tests
 
 La suite usa una base separada (`unicinep_test`) para no chocar con los datos demo del backend:
@@ -159,6 +178,9 @@ Cine/
 ├── .dockerignore
 ├── .env.example
 ├── build.gradle / settings.gradle
+├── frontend/            ← Angular 22 independiente (no módulo Gradle)
+├── docs/
+│   └── architecture/    ← ADRs
 ├── negocio/
 │   ├── build.gradle
 │   └── src/
