@@ -18,9 +18,8 @@ if (!license && existsSync(envPath)) {
 }
 
 mkdirSync(dirname(target), { recursive: true });
-writeFileSync(
-  target,
-  `export const environment = { primeUiLicense: ${JSON.stringify(license)} };\n`,
-);
+writeFileSync(target, `export const primeUiLicense = ${JSON.stringify(license)};\n`);
 
-console.log(`PrimeUI license ${license ? 'configured' : 'empty'} -> ${target}`);
+console.log(
+  `PrimeUI license ${license ? 'configured' : 'empty'} -> ${target}`,
+);
