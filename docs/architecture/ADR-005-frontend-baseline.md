@@ -41,6 +41,15 @@ El frontend tiene su propio ciclo de vida (`npm`, Angular CLI, bundler y tests).
 - Producción: mismo origen detrás de Caddy/Nginx; el frontend llama a `/api` sin host hardcodeado.
 - CORS: solo si frontend y backend quedan en orígenes distintos; permitir el origen exacto, nunca `*` con credenciales.
 
+### Entornos
+
+| Archivo | Uso | `production` | `apiBaseUrl` |
+|---|---|---|---|
+| `environment.ts` | desarrollo | `false` | `/api` |
+| `environment.production.ts` | build de producción | `true` | `/api` |
+
+`angular.json` reemplaza `environment.ts` por `environment.production.ts` en la configuración de producción. Ambos importan la licencia PrimeUI desde `environment.local.ts`, generado por `scripts/generate-env.mjs` e ignorado por Git. Sin `.env.local` el build funciona con licencia vacía.
+
 ### Errores
 
 El backend devuelve `ApiError`:
@@ -85,20 +94,22 @@ El interceptor debe:
 - Listados: `page`, `size`, `sort`, `direction`; el backend devuelve arreglos, no un envelope `Page`.
 - IDs numéricos; códigos de dominio como strings.
 
-## Estructura propuesta
+## Estructura
 
 ```text
 frontend/
 ├── src/app/
-│   ├── core/          # auth, http, api, config
-│   ├── shared/        # UI, pipes, directivas
+│   ├── core/          # api, auth, guards, interceptors
+│   ├── shared/        # ui, pipes, directivas
 │   └── features/      # auth, cartelera, compras, admin
-├── src/environments/
+├── src/environments/  # environment.ts, environment.production.ts y environment.local.ts
 ├── proxy.conf.json
 ├── .node-version
 ├── .nvmrc
 └── package.json
 ```
+
+Las carpetas `shared/` y `features/` se crean en 7.1 con marcadores; el código real llega en 7.3–7.7. `core/api/` ya contiene `CiudadesService`.
 
 ## Comandos
 
