@@ -51,7 +51,7 @@ public class Persona {
     @NotBlank(message = ValidationMessages.EMAIL_NOT_NULL)
     @Email(message = ValidationMessages.EMAIL_INVALID)
     @Size(max = 150, message = ValidationMessages.EMAIL_SIZE_MAX_ONE_HUNDRED_FIFTY)
-    @Column(nullable = false, length = 150)
+    @Column(nullable = false, length = 150, unique = true)
     private String correo;
 
     @ToString.Exclude

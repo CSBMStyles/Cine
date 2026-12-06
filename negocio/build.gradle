@@ -4,6 +4,9 @@ dependencies {
     implementation 'org.springframework.boot:spring-boot-starter-web'
     implementation 'org.springframework.boot:spring-boot-starter-validation'
     implementation 'org.springframework.boot:spring-boot-starter-security'
+    // Flyway: esquema versionado; MySQL requiere el módulo flyway-mysql.
+    implementation 'org.flywaydb:flyway-core'
+    runtimeOnly 'org.flywaydb:flyway-mysql'
     // JWT 5.1: resource server + Nimbus para emision/validacion de access tokens
     implementation 'org.springframework.boot:spring-boot-starter-oauth2-resource-server'
     implementation 'org.springframework.boot:spring-boot-starter-mail'
@@ -46,6 +49,8 @@ test {
     // No usar application.properties en tests: un documento extra suprime el
     // spring.profiles.include de main y rompe datasource/mail (verificado).
     environment "JWT_SECRET", "test-jwt-secret-32-bytes-minimo-1234"
+    // Los tests conservan su esquema create-drop; Flyway es para dev/docker/prod.
+    environment "FLYWAY_ENABLED", "false"
 }
 
 bootJar {
