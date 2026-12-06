@@ -1,6 +1,12 @@
 @import 'tailwindcss';
 @import 'primeicons/primeicons.css';
 
+/* Puente entre los tokens de PrimeNG y las utilidades de Tailwind. */
+@theme {
+  --color-brand: var(--p-primary-color);
+  --color-brand-contrast: var(--p-primary-contrast-color);
+}
+
 :root {
-  color-scheme: light dark;
+  color-scheme: dark;
 }

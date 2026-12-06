@@ -2,8 +2,8 @@ import { ApplicationConfig, provideBrowserGlobalErrorListeners } from '@angular/
 import { provideHttpClient } from '@angular/common/http';
 import { provideRouter } from '@angular/router';
 import { providePrimeNG } from 'primeng/config';
-import Aura from '@primeuix/themes/aura';
 import { environment } from '../environments/environment';
+import { UniCinePreset } from './core/theme/unicine-preset';
 import { routes } from './app.routes';
 
 export const appConfig: ApplicationConfig = {
@@ -12,7 +12,10 @@ export const appConfig: ApplicationConfig = {
     provideRouter(routes),
     provideHttpClient(),
     providePrimeNG({
-      theme: { preset: Aura },
+      theme: {
+        preset: UniCinePreset,
+        options: { darkModeSelector: '.app-dark' },
+      },
       // Se genera desde .env.local / PRIMEUI_LICENSE; no se versiona.
       license: environment.primeUiLicense,
     }),
