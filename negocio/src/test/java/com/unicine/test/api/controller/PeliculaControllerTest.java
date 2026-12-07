@@ -28,6 +28,7 @@ import com.unicine.enums.user.TipoUsuario;
 import com.unicine.security.UsuarioPrincipal;
 import com.unicine.service.movie.PeliculaServicio;
 import com.unicine.transfer.dto.response.PeliculaResponse;
+import com.unicine.util.pagination.PageResponse;
 import com.unicine.util.config.SecurityConfig;
 
 @WebMvcTest(controllers = PeliculaController.class)
@@ -49,12 +50,14 @@ class PeliculaControllerTest {
 
     @Test
     void listarPeliculasPublico200() throws Exception {
-        when(peliculaServicio.listar()).thenReturn(List.of(
-                PeliculaResponse.builder().codigo(1).nombre("Avengers").puntuacion(4.5).build()));
+        when(peliculaServicio.listarPaginado(any(), any())).thenReturn(new PageResponse<>(
+                List.of(PeliculaResponse.builder().codigo(1).nombre("Avengers").puntuacion(4.5).build()),
+                0, 10, 1, 1, true, true, List.of()));
 
         MvcResult result = mockMvc.perform(get("/api/peliculas"))
                 .andExpect(status().isOk())
-                .andExpect(jsonPath("$[0].nombre").value("Avengers"))
+                .andExpect(jsonPath("$.content[0].nombre").value("Avengers"))
+                .andExpect(jsonPath("$.totalElements").value(1))
                 .andReturn();
 
         sout("listarPeliculasPublico200 (GET sin auth)", result);
@@ -62,14 +65,26 @@ class PeliculaControllerTest {
 
     @Test
     void listarConNombreFiltro200() throws Exception {
-        when(peliculaServicio.obtenerNombrePeliculas("Avengers")).thenReturn(List.of(
-                PeliculaResponse.builder().codigo(1).nombre("Avengers").build()));
+        when(peliculaServicio.listarPaginado(any(), any())).thenReturn(new PageResponse<>(
+                List.of(PeliculaResponse.builder().codigo(1).nombre("Avengers").build()),
+                0, 10, 1, 1, true, true, List.of()));
 
         MvcResult result = mockMvc.perform(get("/api/peliculas").param("nombre", "Avengers"))
                 .andExpect(status().isOk())
+                .andExpect(jsonPath("$.content[0].nombre").value("Avengers"))
                 .andReturn();
 
         sout("listarConNombreFiltro200 ?nombre=Avengers", result);
+    }
+
+    @Test
+    void listarSortInvalido400() throws Exception {
+        MvcResult result = mockMvc.perform(get("/api/peliculas").param("sort", "password"))
+                .andExpect(status().isBadRequest())
+                .andExpect(jsonPath("$.details[0].field").value("sort"))
+                .andReturn();
+
+        sout("listarSortInvalido400 ?sort=password", result);
     }
 
     private UsuarioPrincipal principalAdmin() {

@@ -99,7 +99,9 @@ El interceptor debe:
 ### Modelos y paginación
 
 - Generar tipos desde `/v3/api-docs` con `openapi-typescript`; salida en `src/app/core/api/schema.d.ts`. No duplicar DTOs manualmente.
-- Listados: `page`, `size`, `sort`, `direction`; el backend devuelve arreglos, no un envelope `Page`.
+- Listados: `page` (base 0), `size` (máximo 100), `sort` y `direction`; el backend devuelve un `PageResponse<T>` con `content`, `page`, `size`, `totalElements`, `totalPages`, `first`, `last` y `sort`.
+- `sort` se valida contra una lista blanca por recurso; un campo no permitido responde 400, no 500.
+- Filtros opcionales y paginación se combinan en la misma consulta; no se pagina en memoria.
 - IDs numéricos; códigos de dominio como strings.
 
 ## Estructura

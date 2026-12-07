@@ -9,11 +9,12 @@ import java.util.List;
 import java.util.Optional;
 
 import org.springframework.data.jpa.repository.JpaRepository;
+import org.springframework.data.jpa.repository.JpaSpecificationExecutor;
 import org.springframework.data.jpa.repository.Query;
 import org.springframework.stereotype.Repository;
 
 @Repository
-public interface PeliculaRepo extends JpaRepository<Pelicula, Integer> {
+public interface PeliculaRepo extends JpaRepository<Pelicula, Integer>, JpaSpecificationExecutor<Pelicula> {
     
 // Note: En la creacion del repositorio se extiende de jpa repository, se le pasa la entidad y el tipo de dato de la llave primaria
 
