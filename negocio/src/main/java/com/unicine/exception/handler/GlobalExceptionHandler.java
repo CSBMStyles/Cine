@@ -17,6 +17,7 @@ import com.unicine.exception.AuthenticationException;
 import com.unicine.exception.AuthorizationException;
 import com.unicine.exception.BusinessRuleException;
 import com.unicine.exception.ExternalServiceException;
+import com.unicine.exception.InvalidPaginationException;
 import com.unicine.exception.ResourceNotFoundException;
 import com.unicine.exception.UnicineException;
 import com.unicine.exception.ValidationException;
@@ -327,6 +328,26 @@ public class GlobalExceptionHandler {
 
         ValidationErrorDetail detail = new ValidationErrorDetail(ex.getName(),
                 ex.getMostSpecificCause() != null ? ex.getMostSpecificCause().getMessage() : ex.getMessage());
+
+        ApiError error = ApiError.of(
+                HttpStatus.BAD_REQUEST.value(),
+                HttpStatus.BAD_REQUEST.getReasonPhrase(),
+                null,
+                "La solicitud contiene errores de validacion",
+                extractPath(request),
+                List.of(detail));
+
+        return ResponseEntity.status(HttpStatus.BAD_REQUEST).body(error);
+    }
+
+    /**
+     * Parametros de paginacion u ordenamiento invalidos (400).
+     */
+    @ExceptionHandler(InvalidPaginationException.class)
+    public ResponseEntity<ApiError> handleInvalidPagination(InvalidPaginationException ex, WebRequest request) {
+        log.warn("Invalid pagination parameter {}: {}", ex.getField(), ex.getMessage());
+
+        ValidationErrorDetail detail = new ValidationErrorDetail(ex.getField(), ex.getMessage());
 
         ApiError error = ApiError.of(
                 HttpStatus.BAD_REQUEST.value(),

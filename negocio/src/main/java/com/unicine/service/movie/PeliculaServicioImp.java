@@ -11,11 +11,18 @@ import org.springframework.validation.annotation.Validated;
 
 import com.unicine.entity.movie.Pelicula;
 import com.unicine.repository.movie.PeliculaRepo;
+import com.unicine.repository.movie.PeliculaSpecifications;
+import com.unicine.transfer.dto.request.PeliculaFiltro;
 import com.unicine.transfer.dto.request.PeliculaRequest;
 import com.unicine.transfer.dto.response.PeliculaResponse;
 import com.unicine.transfer.mapper.PeliculaMapper;
+import com.unicine.util.pagination.PageResponse;
 import com.unicine.util.validation.catalog.domain.MovieErrorCatalog;
 import com.unicine.exception.ResourceNotFoundException;
+
+import org.springframework.data.jpa.domain.Specification;
+import org.springframework.data.domain.Page;
+import org.springframework.transaction.annotation.Transactional;
 
 @Service
 @Validated
@@ -120,6 +127,7 @@ public class PeliculaServicioImp implements PeliculaServicio {
     }
 
     @Override
+    @Transactional(readOnly = true)
     public Optional<PeliculaResponse> obtener(Integer codigo) throws Exception {
 
         Optional<Pelicula> buscado = peliculaRepo.findById(codigo);
@@ -130,6 +138,7 @@ public class PeliculaServicioImp implements PeliculaServicio {
     }
 
     @Override
+    @Transactional(readOnly = true)
     public List<PeliculaResponse> obtenerNombrePeliculas(String nombre) throws Exception {
 
         List<Pelicula> peliculas = peliculaRepo.buscarNombres(nombre);
@@ -140,28 +149,46 @@ public class PeliculaServicioImp implements PeliculaServicio {
     }
 
     @Override
+    @Transactional(readOnly = true)
     public List<PeliculaResponse> listar() {
         return peliculaMapper.toResponseList(peliculaRepo.findAll());
     }
 
     @Override
+    @Transactional(readOnly = true)
     public List<PeliculaResponse> listarPaginado() {
 
         return peliculaMapper.toResponseList(peliculaRepo.findAll(PageRequest.of(0, 10)).toList());
     }
 
     @Override
+    @Transactional(readOnly = true)
     public List<PeliculaResponse> listarPaginado(Pageable pageable) {
         return peliculaMapper.toResponseList(peliculaRepo.findAll(pageable).toList());
     }
 
     @Override
+    @Transactional(readOnly = true)
+    public PageResponse<PeliculaResponse> listarPaginado(PeliculaFiltro filtro, Pageable pageable) {
+        Specification<Pelicula> especificacion = Specification.allOf(
+                PeliculaSpecifications.nombre(filtro.nombre()),
+                PeliculaSpecifications.genero(filtro.genero()),
+                PeliculaSpecifications.ciudad(filtro.ciudad()),
+                PeliculaSpecifications.restriccionEdad(filtro.restriccionEdad()));
+
+        Page<Pelicula> pagina = peliculaRepo.findAll(especificacion, pageable);
+        return PageResponse.from(pagina.map(peliculaMapper::toResponse));
+    }
+
+    @Override
+    @Transactional(readOnly = true)
     public List<PeliculaResponse> listarAscendente() {
 
         return peliculaMapper.toResponseList(peliculaRepo.findAll(Sort.by("codigo").ascending()));
     }
 
     @Override
+    @Transactional(readOnly = true)
     public List<PeliculaResponse> listarDescendente() {
 
         return peliculaMapper.toResponseList(peliculaRepo.findAll(Sort.by("codigo").descending()));

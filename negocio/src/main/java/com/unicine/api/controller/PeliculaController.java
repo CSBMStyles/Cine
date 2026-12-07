@@ -1,10 +1,8 @@
 package com.unicine.api.controller;
 
 import java.util.List;
+import java.util.Set;
 
-import org.springframework.data.domain.PageRequest;
-import org.springframework.data.domain.Pageable;
-import org.springframework.data.domain.Sort;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.MediaType;
 import org.springframework.http.ResponseEntity;
@@ -20,10 +18,14 @@ import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
 
+import com.unicine.enums.movie.GeneroPelicula;
 import com.unicine.security.UsuarioPrincipal;
 import com.unicine.service.movie.PeliculaServicio;
+import com.unicine.transfer.dto.request.PeliculaFiltro;
 import com.unicine.transfer.dto.request.PeliculaRequest;
 import com.unicine.transfer.dto.response.PeliculaResponse;
+import com.unicine.util.pagination.PageResponse;
+import com.unicine.util.pagination.PageableFactory;
 
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.tags.Tag;
@@ -41,6 +43,9 @@ import jakarta.validation.constraints.Positive;
 @Validated
 @Tag(name = "Películas", description = "Catálogo de películas")
 public class PeliculaController {
+
+    private static final Set<String> CAMPOS_ORDENABLES =
+            Set.of("codigo", "nombre", "puntuacion", "restriccionEdad");
 
     private final PeliculaServicio peliculaServicio;
 
@@ -111,33 +116,22 @@ public class PeliculaController {
 
     @GetMapping
     @Operation(summary = "Listar películas",
-            description = "Filtros: ?nombre= , ?page=0&size=10&sort=codigo&direction=asc")
-    public ResponseEntity<List<PeliculaResponse>> listar(
+            description = "Filtros: ?nombre=&genero=&ciudad=&restriccionEdad=; "
+                    + "paginación: ?page=0&size=10&sort=codigo&direction=asc")
+    public ResponseEntity<PageResponse<PeliculaResponse>> listar(
             @RequestParam(required = false) String nombre,
+            @RequestParam(required = false) GeneroPelicula genero,
+            @RequestParam(required = false) Integer ciudad,
+            @RequestParam(required = false) Integer restriccionEdad,
             @RequestParam(required = false) Integer page,
             @RequestParam(required = false) Integer size,
             @RequestParam(required = false) String sort,
-            @RequestParam(required = false) String direction) throws Exception {
+            @RequestParam(required = false) String direction) {
 
-        if (nombre != null && !nombre.isBlank()) {
-            return ResponseEntity.ok(peliculaServicio.obtenerNombrePeliculas(nombre));
-        }
+        var pageable = PageableFactory.of(page, size, sort, direction, CAMPOS_ORDENABLES, "codigo");
+        var filtro = new PeliculaFiltro(nombre, genero, ciudad, restriccionEdad);
 
-        if (page != null || size != null || (sort != null && !sort.isBlank())) {
-            int p = page != null ? page : 0;
-            int s = size != null ? size : 10;
-            Pageable pageable;
-            if (sort != null && !sort.isBlank()) {
-                boolean desc = "desc".equalsIgnoreCase(direction);
-                Sort sortObj = desc ? Sort.by(sort).descending() : Sort.by(sort).ascending();
-                pageable = PageRequest.of(p, s, sortObj);
-            } else {
-                pageable = PageRequest.of(p, s);
-            }
-            return ResponseEntity.ok(peliculaServicio.listarPaginado(pageable));
-        }
-
-        return ResponseEntity.ok(peliculaServicio.listar());
+        return ResponseEntity.ok(peliculaServicio.listarPaginado(filtro, pageable));
     }
 
     // !SECTION
