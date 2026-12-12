@@ -60,3 +60,7 @@ graphify-out/manifest.json
 
 # Playwright MCP artifacts
 .playwright-mcp/
+
+# Python caches (vendored skill scripts)
+__pycache__/
+*.py[cod]

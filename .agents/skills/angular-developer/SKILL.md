@@ -1,6 +1,6 @@
 ---
 name: angular-developer
-description: Generates Angular code and provides architectural guidance. Trigger when creating projects, components, or services, or for best practices on reactivity (signals, linkedSignal, resource), forms, dependency injection, routing, SSR, accessibility (ARIA), animations, styling (component styles, Tailwind CSS), testing, or CLI tooling.
+description: Angular architecture guidance and routing across the v20+ specialist skills. Use for cross-cutting decisions (project structure, SSR boundaries, overall state strategy) or to decide which specialist fits: angular-component, angular-signals, angular-forms, angular-di, angular-routing, angular-http, angular-directives, angular-testing, angular-tooling. Do NOT use for single-area implementation tasks; load the matching specialist skill instead.
 license: MIT
 metadata:
   author: Copyright 2026 Google LLC

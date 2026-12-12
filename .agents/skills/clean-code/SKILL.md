@@ -85,6 +85,14 @@ Use this skill when:
 - **Viscosity**: Hard to do the right thing.
 - **Needless Complexity/Repetition**.
 
+## 10. Surgical Scope and Goal-Driven Execution
+Derived from the Karpathy guidelines. Scope limits *unrelated* changes; it never removes safeguards required inside the requested change itself (validation, error handling, security, accessibility).
+
+- **Think before coding**: State assumptions explicitly. If the request is ambiguous, ask or present the interpretations instead of silently picking one; when sources conflict (e.g. Notion requirement vs. code), report the conflict rather than deciding silently.
+- **Simplicity first**: No features, abstractions, or configurability beyond what was asked. No error handling for impossible scenarios. If 200 lines could be 50, rewrite it. Test: would a senior engineer call this overcomplicated?
+- **Surgical changes**: Touch only what the request requires. Do not "improve" adjacent code, comments, or formatting, and do not refactor things that are not broken; mention unrelated dead code instead of deleting it. Remove only the imports/variables/functions your own change made unused. Test: every changed line should trace directly to the user's request (in this project, ideally to its `RF-*`/`RN-*` id).
+- **Goal-driven execution**: Convert the imperative task into a verifiable goal before writing production code: "fix the bug" becomes "a test reproduces it, then passes"; "add validation" becomes "tests for invalid inputs pass". For multi-step tasks, state a brief plan where each step names its verification check.
+
 ## 🛠️ Implementation Checklist
 - [ ] Is this function smaller than 20 lines?
 - [ ] Does this function do exactly one thing?
@@ -92,6 +100,21 @@ Use this skill when:
 - [ ] Have I avoided comments by making the code clearer?
 - [ ] Am I passing too many arguments?
 - [ ] Is there a failing test for this change?
+- [ ] Does every changed line trace directly to the request (RF-*/RN-* id in this project when applicable)?
+- [ ] Was a verifiable goal (failing test or command) defined before writing production code?
+
+## 11. Reuse Ladder (Ponytail-inspired, subordinate)
+Apply only after reading the code the change touches and tracing the real flow: lazy about the solution, never about reading. This ladder decides *where to reuse*; `solidifier` decides backend structure; sections 1-9 above decide how the code reads. Stop at the first rung that holds:
+
+1. **Does this need to exist?** Never use this rung to override an explicit user request or an approved `Must` requirement.
+2. **Already in this codebase?** Reuse the existing component, service, helper, or pattern before creating a parallel one.
+3. **Standard library / language built-in?** Prefer it over hand-rolled equivalents.
+4. **Native platform feature?** Use what the browser/framework already provides (e.g. a native `<input type="date">`, CSS/WAAPI animation) before adding a library.
+5. **Already-installed dependency?** Use it before adding a new one.
+6. **One line / small expression?** Only when readability (sections 1-2) does not suffer; never golf code at the expense of clear names.
+7. **Only then the minimum new code that works**, plus one small test when the logic has a branch, loop, parser, money, or security implications (see section 10).
+
+Guardrails: the rungs never cut trust-boundary validation, data-loss handling, security, accessibility, or error handling that the task requires. At the end of a task, report what was reused instead of built, and what was skipped or not checked, with any risk the user should know.
 
 ## Limitations
 - Use this skill only when the task clearly matches the scope described above.

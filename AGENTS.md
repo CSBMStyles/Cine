@@ -68,10 +68,14 @@ Available across all projects:
 - `napkin` — Visual whiteboard collaboration
 - `council` — Read-only multi-perspective review for architecture, risk, and rollout decisions
 - `context7-mcp` — Current documentation for libraries, frameworks, SDKs, and APIs
+- `skill-inspector` — Security review of agent skills with NVIDIA SkillSpector before installation (APPROVE/CAUTION/REJECT)
+- `humanizer` — Remove AI-writing patterns from prose without changing its meaning
+- `watch` — Watch videos from local files or URLs (yt-dlp/ffmpeg frames + captions transcript, local engine, no uploads by default)
+- `archify` — Validated interactive diagrams/explainers as standalone HTML (installed global with CAUTION verdict after SkillSpector scan; set `ARCHIFY_UPDATE_CHECK_DISABLED=1` to disable its update-check network call)
 
-### Project-Local Skills (in `.opencode/skills/`)
+### Project-Local Skills (in `.agents/skills/`)
 
-Available only when working in this repository. Registered via `.opencode/opencode.json` (`skills.paths`).
+Available only when working in this repository. Resolved by OpenCode from the project `.agents/skills/` directory.
 
 **Java / Spring Boot:**
 - `java-spring-boot` — Spring Boot REST APIs, Security, Data, Actuator
@@ -85,13 +89,15 @@ Available only when working in this repository. Registered via `.opencode/openco
 **Frontend & Animation:**
 - `animejs`, `css-animations`, `frontend-design`, `gsap`, `lottie`, `tailwind`, `three`, `waapi`
 - `notion-task-refiner` — Audit, split, estimate, and synchronize UniCine engineering tasks in Notion
+- `impeccable` — Refine existing UIs (critique, audit, polish, animate, harden); create-from-scratch stays in `frontend-design`
+- `ui-ux-pro-max` — Searchable design data: styles, palettes, font pairings, UX guidelines, charts (includes `angular.csv` stack data)
 
 **Communication:**
 - `i-have-adhd` — Explain actionably in Spanish on every turn (see `## communication`). Adapted from `ayghri/i-have-adhd` (MIT).
 
 ### Supporting Skills (in `.agents/skills/`)
 
-- `clean-code` — Apply readable names, small responsibilities, explicit error handling, and testable design to code-facing tasks
+- `clean-code` — Apply readable names, small responsibilities, explicit error handling, and testable design to code-facing tasks; includes surgical scope and goal-driven execution (Karpathy guidelines) and the subordinate Ponytail reuse ladder (clean-code section 11)
 
 ### Task Refinement Policy
 
@@ -104,18 +110,17 @@ Available only when working in this repository. Registered via `.opencode/openco
 
 ### Compatibility
 
-Global skills are symlinked to `~/.claude/skills/` for Claude Code and OpenClaw compatibility. Project-local skills are resolved by OpenCode via `.opencode/opencode.json`.
+Global skills are symlinked to `~/.claude/skills/` for Claude Code and OpenClaw compatibility. Project-local skills are resolved by OpenCode from `.agents/skills/`.
 
 ## communication
 
-Always explain actionably in Spanish (skill `i-have-adhd`, adapted from `ayghri/i-have-adhd` MIT).
-It stays on every turn; only "modo normal" turns it off for that reply.
+Explain in Spanish, ordered and easy to follow (skill `i-have-adhd`, adapted from `ayghri/i-have-adhd` MIT). It is a default preference, not a hard mandate: an explicit user request in the turn (table, graphic, no steps, shorter/longer, or "modo normal") overrides it for that reply.
 
 - Lead with the core idea or next action. No "Buena pregunta" / "Vamos a ver" openers, no "Quedo atento" closers.
-- Modo Explicar (por qué / qué es): prosa conversacional completa, sin pasos ni listas fragmentadas. Modo Hacer (cómo ejecutar): numbered lists, one bounded action per step. State `paso X/Y` every turn (todowrite already does this; don't re-narrate explanations).
-- Estimates in concrete units ("15 min", "una tarde"), never "un poco" (solo en Hacer).
-- Errors matter-of-fact: cause + fix with `file:line`. Lists only in Hacer, capped per situation (5 base, 8 max for one-liners).
-- Explanations carry Mermaid visuals (reviewed before sending, persisted to docs); `flowchart` preferred in Notion.
+- Explanations: short but complete text, core idea first; headings when there are several decisions; tables for comparisons, inventories, commits/tests/states; numbered lists for sequences the user follows. At most one graphic, only when a flow, sequence, or dependencies are hard to show in text; not necessarily Mermaid (a chronological table may be clearer).
+- Execution progress by milestones: plan at the start (max 3-5 items), then update only on phase change, blocker, or close. Do not narrate `paso X/Y` every turn or every tool call; the tool execution and todowrite already show progress.
+- Estimates in concrete units ("15 min", "una tarde"), never "un poco".
+- Errors matter-of-fact: cause + fix with `file:line`.
 - Exception (user requirement): closing summaries are DETAILED but structured — headers per block, files with `ruta:linea`, commits, test counts, Notion states.
 - When technical trouble occurred during the work (failing tests, wrong hypotheses, environment issues), closing summaries include a `Problemas técnicos` section (síntoma + causa raíz + solución) and it is recorded inline in the Bitácora entry. When nothing went wrong, omit the section entirely.
 
