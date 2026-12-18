@@ -92,6 +92,9 @@ Available only when working in this repository. Resolved by OpenCode from the pr
 - `impeccable` — Refine existing UIs (critique, audit, polish, animate, harden); create-from-scratch stays in `frontend-design`
 - `ui-ux-pro-max` — Searchable design data: styles, palettes, font pairings, UX guidelines, charts (includes `angular.csv` stack data)
 
+**Code Review:**
+- `code-review` — Two-axis diff review since a fixed point: Standards (repo standards + smell baseline) and Spec (Notion `RF-*`/`RNF-*`/`RN-*`/`RC-*` requirement or linked spec) via parallel fresh sub-agents. Adapted from `mattpocock/skills` (MIT).
+
 **Communication:**
 - `i-have-adhd` — Explain actionably in Spanish on every turn (see `## communication`). Adapted from `ayghri/i-have-adhd` (MIT).
 
@@ -104,6 +107,7 @@ Available only when working in this repository. Resolved by OpenCode from the pr
 - Use `notion-task-refiner` in audit-first mode for backlog or Notion task changes.
 - Use `council` for dependency order, security, financial integrations, external services, deployment, and disputed scope; council members are read-only unless explicitly authorized.
 - Use `clean-code` when refining implementation tasks and acceptance criteria for Java or frontend code.
+- Use `code-review` before a manual commit to check a diff against repo standards (Standards) and the linked Notion requirement/spec (Spec); report conflicts instead of resolving them silently.
 - Use Context7 for current library/framework/API documentation, Exa for broad source discovery, and Firecrawl for reading known source pages.
 - Preserve completed Notion tasks. Do not mark tasks complete from prose alone; require code, test, and commit evidence.
 - Require explicit user approval before bulk Notion mutations, schema changes, or task deletion.
