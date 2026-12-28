@@ -278,12 +278,14 @@ public class FuncionServicioTest {
 
             try {
 
-                LocalDateTime fechaInicio = LocalDateTime.of(2026, 12, 14, 05, 30);
+                LocalDateTime fechaInicio = LocalDateTime.now(ZoneId.of("America/Bogota"))
+                        .plusDays(1).withHour(5).withMinute(30).withSecond(0).withNano(0);
+                LocalDateTime fechaFin = fechaInicio.plusMinutes(30);
 
                 HorarioRequest horarioRequest = HorarioRequest.builder()
                         .codigo(horario.getCodigo())
                         .fechaInicio(fechaInicio)
-                        .fechaFin(horario.getFechaFin())
+                        .fechaFin(fechaFin)
                         .build();
 
                 HorarioResponse horarioActualizado = horarioServicio.actualizar(horarioRequest);

@@ -26,6 +26,7 @@ import com.unicine.transfer.dto.response.HorarioResponse;
 import com.unicine.transfer.dto.response.PeliculaDisposicionResponse;
 
 import java.time.LocalDateTime;
+import java.time.ZoneId;
 import java.util.List;
 
 @SpringBootTest
@@ -85,11 +86,36 @@ public class PeliculaDisposicionServicioTest {
             PeliculaDisposicionResponse existente = peliculaDisposicionServicio.obtener(3, 1).orElse(null);
             Assertions.assertNotNull(existente);
 
+            Integer ciudadCodigo = existente.getCiudad().getCodigo();
+            Integer peliculaCodigo = existente.getPelicula().getCodigo();
+            Sala sala = salaRepo.findAll().stream()
+                    .filter(s -> s.getTeatro() != null && s.getTeatro().getCiudad() != null
+                            && ciudadCodigo.equals(s.getTeatro().getCiudad().getCodigo()))
+                    .findFirst()
+                    .orElseThrow();
+
+            LocalDateTime fechaInicio = LocalDateTime.now(ZoneId.of("America/Bogota"))
+                    .plusDays(2).withHour(15).withMinute(0).withSecond(0).withNano(0);
+            HorarioResponse horario = horarioServicio.registrar(
+                    HorarioRequest.builder()
+                            .fechaInicio(fechaInicio)
+                            .fechaFin(fechaInicio.plusHours(2))
+                            .build(),
+                    sala.getCodigo());
+
+            funcionServicio.registrar(FuncionRequest.builder()
+                    .precio(0.0)
+                    .formato(FormatoPelicula.DOBLADO)
+                    .salaCodigo(sala.getCodigo())
+                    .horarioCodigo(horario.getCodigo())
+                    .peliculaCodigo(peliculaCodigo)
+                    .build());
+
             PeliculaDisposicionRequest request = PeliculaDisposicionRequest.builder()
                     .estadoPelicula(EstadoPelicula.ESTRENO)
-                    .peliculaCodigo(existente.getPelicula().getCodigo())
-                    .ciudadCodigo(existente.getCiudad().getCodigo())
-                    .fechaFuncionInicial(existente.getFechaFuncionInicial())
+                    .peliculaCodigo(peliculaCodigo)
+                    .ciudadCodigo(ciudadCodigo)
+                    .fechaFuncionInicial(LocalDateTime.now(ZoneId.of("America/Bogota")).minusDays(1))
                     .build();
 
             PeliculaDisposicionResponse actualizado = peliculaDisposicionServicio.actualizar(request);
@@ -210,8 +236,9 @@ public class PeliculaDisposicionServicioTest {
             throw new RuntimeException(e);
         }
 
-        LocalDateTime fechaInicio = LocalDateTime.of(2026, 12, 30, 15, 00);
-        LocalDateTime fechaFin = LocalDateTime.of(2026, 12, 30, 17, 00);
+        LocalDateTime fechaInicio = LocalDateTime.now(ZoneId.of("America/Bogota"))
+                .plusDays(2).withHour(15).withMinute(0).withSecond(0).withNano(0);
+        LocalDateTime fechaFin = fechaInicio.plusHours(2);
 
         HorarioResponse horario = null;
 
@@ -256,7 +283,7 @@ public class PeliculaDisposicionServicioTest {
 
         try {
             peliculaDisposicion = peliculaDisposicionServicio.obtener(
-                    sala.getTeatro().getCiudad().getCodigo(), pelicula.getCodigo()).orElse(null);
+                    pelicula.getCodigo(), sala.getTeatro().getCiudad().getCodigo()).orElse(null);
 
             System.out.println("\n" + "Disposicion seleccionada:" + "\n" + peliculaDisposicion);
 
