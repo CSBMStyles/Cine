@@ -1,12 +1,12 @@
-# Graph Report - Cine  (2026-12-27)
+# Graph Report - Cine  (2026-12-28)
 
 ## Corpus Check
-- 447 files · ~1,501,525 words
+- 447 files · ~1,501,602 words
 - Verdict: corpus is large enough that graph structure adds value.
 
 ## Summary
-- 3961 nodes · 6763 edges · 169 communities detected
-- Extraction: 85% EXTRACTED · 15% INFERRED · 0% AMBIGUOUS · INFERRED: 1032 edges (avg confidence: 0.79)
+- 3961 nodes · 6837 edges · 169 communities detected
+- Extraction: 84% EXTRACTED · 16% INFERRED · 0% AMBIGUOUS · INFERRED: 1100 edges (avg confidence: 0.79)
 - Token cost: 0 input · 0 output
 
 ## Community Hubs (Navigation)
@@ -196,23 +196,23 @@
 - `from()` --calls--> `name()`  [INFERRED]
   negocio/src/main/java/com/unicine/util/pagination/PageResponse.java → negocio/src/main/java/com/unicine/transfer/record/VersionArchivo.java
 
-## Communities (210 total, 136 thin omitted)
+## Communities (210 total, 135 thin omitted)
 
 ### Community 0 - "Community 0"
 Cohesion: 0.01
-Nodes (84): DetalleFuncionMapper, DetalleFuncionesDTO, DetalleFuncionesProjection, DetallePeliculaHorarioDTO, EmailService, Movie State Enumeration, EstadoPeliculaService, EstadoPelicula (+76 more)
+Nodes (73): DetalleFuncionMapper, DetalleFuncionesDTO, DetalleFuncionesProjection, DetallePeliculaHorarioDTO, FormatoPelicula, Function Intersection Data Transfer Object, FuncionInterseccionMapper, Funcion (+65 more)
 
 ### Community 1 - "Community 1"
-Cohesion: 0.02
-Nodes (29): AdministradorController, AdministradorTeatroController, CiudadController, ClienteController, ColeccionController, ComentarioController, CompraController, ConfiteriaController (+21 more)
+Cohesion: 0.01
+Nodes (60): Customer Entity, Customer Repository, Collection/Catalog Entity, Collection Repository, Purchase/Order Entity, Purchase Repository, Coupon/Discount Entity, Coupon Repository (+52 more)
 
 ### Community 2 - "Community 2"
-Cohesion: 0.01
-Nodes (56): Purchase/Order Entity, Purchase Repository, Purchase Detail Data Transfer Object, Seat Detail Data Transfer Object, Ticket/Entry Entity, Ticket Repository, Function/Movie Showing Entity, Function Schema Entity (+48 more)
+Cohesion: 0.02
+Nodes (24): AuthController, AuthControllerTest, CiudadControllerTest, ClienteControllerTest, PeliculaControllerTest, SalaControllerTest, Imagenable, AdministradorTeatroMapperImpl (+16 more)
 
 ### Community 3 - "Community 3"
 Cohesion: 0.02
-Nodes (18): SecurityConfig, ColeccionControllerTest, FuncionControllerTest, FuncionEsquemaControllerTest, HorarioControllerTest, PagoControllerTest, PeliculaControllerTest, PeliculaDisposicionControllerTest (+10 more)
+Nodes (25): AdministradorController, AdministradorTeatroController, CiudadController, ClienteController, ColeccionController, ComentarioController, CompraController, ConfiteriaController (+17 more)
 
 ### Community 4 - "Community 4"
 Cohesion: 0.01
@@ -220,11 +220,11 @@ Nodes (60): ImageKit Integration Service, Image Entity, Image Repository, Image 
 
 ### Community 5 - "Community 5"
 Cohesion: 0.02
-Nodes (27): AdministradorMapper, AuthController, HistorialEstadoPeliculaServicio, Imagenable, EmailService, AdministradorMapperImpl, AdministradorTeatroMapperImpl, CiudadMapperTest (+19 more)
+Nodes (16): SecurityConfig, ColeccionControllerTest, FuncionControllerTest, FuncionEsquemaControllerTest, HorarioControllerTest, PagoControllerTest, TeatroControllerTest, GlobalExceptionHandlerTest (+8 more)
 
 ### Community 6 - "Community 6"
 Cohesion: 0.02
-Nodes (39): Administrador, AdministradorServicioImp, AdministradorTeatro, AdministradorTeatroServicioImp, AuthenticationService, Customer Entity, Customer Repository, ClienteServicioImp (+31 more)
+Nodes (28): Administrador, AdministradorServicioImp, AdministradorTeatro, AdministradorTeatroServicioImp, AuthenticationService, ClienteServicioImp, Person Service (Generic), AdministradorMapper (+20 more)
 
 ### Community 7 - "Community 7"
 Cohesion: 0.02
@@ -232,51 +232,51 @@ Nodes (13): HorarioDescuentoInit, EstadoPeliculaService, PeliculaDisposicionRepo
 
 ### Community 8 - "Community 8"
 Cohesion: 0.02
-Nodes (28): City Entity, City Attribute Validator, City Repository, City Service, CiudadServicioImp, CompraServicio, Theater Entity, Theater Attribute Validator (+20 more)
+Nodes (24): Purchase Detail Data Transfer Object, Spring Data JPA Repository Interface, MedioPago, CompraRepo, AdministradorRepo, AdministradorTeatroRepo, ClienteRepo, ColeccionRepo (+16 more)
 
 ### Community 9 - "Community 9"
-Cohesion: 0.02
-Nodes (20): Distribution Attribute Validator, Seat Distribution Entity, Seat Distribution Repository, Seat Distribution Service, Seat Distribution Service Test, DistribucionSilla, FuncionEsquemaServicioImp, FuncionEsquema (+12 more)
+Cohesion: 0.03
+Nodes (11): DistribucionSillaParser, EntradaServicioImp, DistribucionSillaRepo, DistribucionSillaTest, DistribucionSillaServicioTest, EntradaServicioTest, FuncionEsquemaServicioImp, FuncionEsquemaServicioTest (+3 more)
 
 ### Community 10 - "Community 10"
-Cohesion: 0.04
-Nodes (10): InvalidPaginationException, UnicineException, ApiError, ContractTestController, GlobalExceptionHandler, PageableFactoryTest, PagoServicioImpTest, RuntimeException (+2 more)
+Cohesion: 0.02
+Nodes (19): City Entity, City Attribute Validator, City Repository, City Service, CiudadServicioImp, CompraServicio, TeatroServicioImp, CiudadMapper (+11 more)
 
 ### Community 11 - "Community 11"
 Cohesion: 0.04
-Nodes (7): ImageKitService, ImagenRepo, ImagenServicioImp, ProcesadorImagen, RefactorizadorRuta, ImagenRepo, ImagenServicioImp
+Nodes (10): InvalidPaginationException, UnicineException, ApiError, ContractTestController, GlobalExceptionHandler, PageableFactoryTest, PagoServicioImpTest, RuntimeException (+2 more)
 
 ### Community 12 - "Community 12"
 Cohesion: 0.03
-Nodes (10): PeliculaMapperImpl, PeliculaRepo, PeliculaServicioImp, PeliculaSpecifications, from(), PeliculaMapper, PeliculaRepo, PeliculaSpecificationTest (+2 more)
+Nodes (26): EmailService, Movie State Enumeration, EstadoPeliculaService, EstadoPelicula, Movie Disposition Entity, Movie Disposition Repository, Movie Disposition Service, PeliculaDisposicionServicioImp (+18 more)
 
 ### Community 13 - "Community 13"
 Cohesion: 0.04
-Nodes (12): Coupon/Discount Entity, Coupon Repository, CuponControllerTest, CuponMapper, CuponMapper, CuponMapperImpl, CuponRepo, CuponServicio (+4 more)
+Nodes (7): ImageKitService, ImagenRepo, ImagenServicioImp, ProcesadorImagen, RefactorizadorRuta, ImagenRepo, ImagenServicioImp
 
 ### Community 14 - "Community 14"
 Cohesion: 0.03
-Nodes (9): DetalleFuncionMapper, FuncionInterseccionMapper, FuncionMapperTest, DetalleFuncionesProjection, CompraTest, PeliculaTest, FuncionServicioImp, FuncionServicioTest (+1 more)
+Nodes (11): PeliculaFiltroRequest, PeliculaMapperImpl, PeliculaRepo, PeliculaServicioImp, PeliculaSpecifications, from(), PeliculaMapper, PeliculaRepo (+3 more)
 
 ### Community 15 - "Community 15"
-Cohesion: 0.05
-Nodes (9): RefrescoServicioImp, RefrescoServicioImpTest, SesionRefreshRepo, AuthControllerTest, RefrescoServicio, JwtFilterIT, JwtServicio, JwtServicioTest (+1 more)
+Cohesion: 0.03
+Nodes (17): Distribution Attribute Validator, Seat Distribution Entity, Seat Distribution Repository, Seat Distribution Service, Seat Distribution Service Test, DistribucionSilla, FuncionEsquemaServicioImp, FuncionEsquema (+9 more)
 
 ### Community 16 - "Community 16"
-Cohesion: 0.05
-Nodes (6): AdministradorTeatroMapper, AdministradorTeatroServicio, AdministradorTeatroControllerTest, AdministradorServicioImp, AdministradorTeatroServicioImp, ClienteServicioImp
+Cohesion: 0.04
+Nodes (8): DetalleFuncionMapper, FuncionInterseccionMapper, FuncionMapperTest, DetalleFuncionesProjection, CompraTest, FuncionServicioImp, FuncionServicioTest, FuncionServicioImp
 
 ### Community 17 - "Community 17"
-Cohesion: 0.04
-Nodes (12): ConfiteriaPresentacion, ConfiteriaPresentacionJob, ConfiteriaPresentacionRepo, ConfiteriaPresentacionServicioImp, ConfiteriaPresentacionMapper, ConfiteriaPresentacionServicio, HistorialPrecioControllerTest, PresentacionControllerTest (+4 more)
+Cohesion: 0.06
+Nodes (8): RefrescoServicioImp, RefrescoServicioImpTest, SesionRefreshRepo, RefrescoServicio, JwtFilterIT, JwtServicio, JwtServicioTest, SecurityAuthenticationIT
 
 ### Community 18 - "Community 18"
-Cohesion: 0.05
-Nodes (6): CuponClienteControllerTest, CuponClienteServicio, CuponClienteRepo, CuponClienteServicioImp, CuponClienteTest, CuponClienteServicioTest
+Cohesion: 0.04
+Nodes (11): ConfiteriaPresentacion, HistorialPrecioPresentacionRepo, HistorialPrecioPresentacionServicioImp, ConfiteriaPresentacionServicio, HistorialPrecioControllerTest, PresentacionControllerTest, HistorialPrecioPresentacionMapper, HistorialPrecioPresentacionServicio (+3 more)
 
 ### Community 19 - "Community 19"
-Cohesion: 0.06
-Nodes (6): DistribucionSillaParser, EntradaServicioImp, DistribucionSillaServicioTest, EntradaServicioTest, FuncionEsquemaServicioTest, HorarioServicioTest
+Cohesion: 0.05
+Nodes (6): CuponClienteControllerTest, CuponClienteServicio, CuponClienteRepo, CuponClienteServicioImp, CuponClienteTest, CuponClienteServicioTest
 
 ### Community 20 - "Community 20"
 Cohesion: 0.07
@@ -296,7 +296,7 @@ Nodes (5): SalaPrecioInit, SalaRepo, SalaServicioImp, SalaRepo, SalaServicioImp
 
 ### Community 24 - "Community 24"
 Cohesion: 0.06
-Nodes (6): TeatroControllerTest, TeatroRepo, TeatroServicioImp, TeatroServicio, TeatroRepo, TeatroServicioImp
+Nodes (5): CuponControllerTest, CuponRepo, CuponServicioImp, CuponSpecifications, CuponServicioTest
 
 ### Community 25 - "Community 25"
 Cohesion: 0.06
@@ -311,16 +311,20 @@ Cohesion: 0.1
 Nodes (4): ComentarioServicio, ComentarioControllerTest, ComentarioRepo, ComentarioServicioImp
 
 ### Community 28 - "Community 28"
+Cohesion: 0.08
+Nodes (5): EmailService, ColeccionRepo, ColeccionServicioImp, PeliculaStateChangeEventListener, EmailService
+
+### Community 29 - "Community 29"
 Cohesion: 0.1
 Nodes (3): ComentarioServicioTest, ListadoPaginadoServicioTest, FuncionSpecifications
 
-### Community 29 - "Community 29"
-Cohesion: 0.17
-Nodes (3): CompraServicio, CompraControllerTest, PagoServicio
+### Community 30 - "Community 30"
+Cohesion: 0.09
+Nodes (5): ConfiteriaPresentacionJob, ConfiteriaPresentacionRepo, ConfiteriaPresentacionServicioImp, ConfiteriaPresentacionMapper, ConfiteriaPresentacionMapperImpl
 
 ### Community 31 - "Community 31"
-Cohesion: 0.11
-Nodes (4): HistorialPrecioPresentacionRepo, HistorialPrecioPresentacionServicioImp, HistorialPrecioPresentacionMapper, HistorialPrecioPresentacionMapperImpl
+Cohesion: 0.17
+Nodes (3): CompraServicio, CompraControllerTest, PagoServicio
 
 ### Community 33 - "Community 33"
 Cohesion: 0.1
@@ -337,18 +341,18 @@ Nodes (5): MultiPattern, CiudadAtributoValidator, MultiPatternValidator, Pelicul
 ## Knowledge Gaps
 - **83 isolated node(s):** `OnUpdate`, `OnCreate`, `Comentario`, `VersionArchivoResponse`, `CompraConfiteriaResponse` (+78 more)
   These have ≤1 connection - possible missing edges or undocumented components.
-- **136 thin communities (<3 nodes) omitted from report** — run `graphify query` to explore isolated nodes.
+- **135 thin communities (<3 nodes) omitted from report** — run `graphify query` to explore isolated nodes.
 
 ## Suggested Questions
 _Questions this graph is uniquely positioned to answer:_
 
 - **What is the exact relationship between `Purchase Detail Data Transfer Object` and `MedioPago`?**
   _Edge tagged AMBIGUOUS (relation: could_contain) - confidence is low._
-- **Why does `ImagenServicioImp` connect `Community 11` to `Community 0`, `Community 4`, `Community 20`?**
-  _High betweenness centrality (0.022) - this node is a cross-community bridge._
-- **Why does `PeliculaTest` connect `Community 14` to `Community 0`?**
+- **Why does `ImagenServicioImp` connect `Community 13` to `Community 0`, `Community 4`, `Community 20`?**
   _High betweenness centrality (0.021) - this node is a cross-community bridge._
-- **Why does `ColeccionServicioTest` connect `Community 10` to `Community 6`?**
+- **Why does `PeliculaTest` connect `Community 5` to `Community 0`, `Community 16`?**
+  _High betweenness centrality (0.021) - this node is a cross-community bridge._
+- **Why does `ColeccionServicioTest` connect `Community 11` to `Community 1`?**
   _High betweenness centrality (0.018) - this node is a cross-community bridge._
 - **Are the 4 inferred relationships involving `Spring Data JPA Repository Interface` (e.g. with `Image Repository` and `Function Schema Repository`) actually correct?**
   _`Spring Data JPA Repository Interface` has 4 INFERRED edges - model-reasoned connections that need verification._
