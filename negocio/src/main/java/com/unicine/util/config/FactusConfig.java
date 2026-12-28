@@ -35,6 +35,8 @@ public class FactusConfig {
 
     private Duration expiryMargin = Duration.ofSeconds(60);
 
+    private Integer numberingRangeId;
+
     // !SECTION
     // SECTION: Acceso
 
@@ -108,6 +110,14 @@ public class FactusConfig {
 
     public void setExpiryMargin(Duration expiryMargin) {
         this.expiryMargin = expiryMargin;
+    }
+
+    public Integer getNumberingRangeId() {
+        return numberingRangeId;
+    }
+
+    public void setNumberingRangeId(Integer numberingRangeId) {
+        this.numberingRangeId = numberingRangeId;
     }
 
     // !SECTION
