@@ -27,6 +27,7 @@ import com.unicine.security.UsuarioPrincipal;
 import com.unicine.service.confiteria.ConfiteriaPresentacionServicio;
 import com.unicine.transfer.dto.response.ConfiteriaPresentacionResponse;
 import com.unicine.util.config.SecurityConfig;
+import com.unicine.util.pagination.PageResponse;
 
 /**
  * Tests slice para PresentacionController — catalogo publico + precios protegidos.
@@ -58,12 +59,15 @@ class PresentacionControllerTest {
 
     @Test
     void listarPublico200() throws Exception {
-        when(presentacionServicio.listar()).thenReturn(List.of(
-                ConfiteriaPresentacionResponse.builder().codigo(1).precio(10000.0).build()));
+        when(presentacionServicio.listarPaginado(any(), any())).thenReturn(
+                new PageResponse<>(List.of(
+                        ConfiteriaPresentacionResponse.builder().codigo(1).precio(10000.0).build()),
+                        0, 10, 1, 1, true, true, List.of()));
 
         MvcResult result = mockMvc.perform(get("/api/presentaciones"))
                 .andExpect(status().isOk())
-                .andExpect(jsonPath("$[0].codigo").value(1))
+                .andExpect(jsonPath("$.content[0].codigo").value(1))
+                .andExpect(jsonPath("$.totalElements").value(1))
                 .andReturn();
         sout("listarPublico200", result);
     }
@@ -82,13 +86,21 @@ class PresentacionControllerTest {
 
     @Test
     void filtrarPorConfiteria200() throws Exception {
-        when(presentacionServicio.listarPorConfiteria(5)).thenReturn(List.of(
-                ConfiteriaPresentacionResponse.builder().codigo(3).build()));
+        when(presentacionServicio.listarPaginado(any(), any())).thenReturn(
+                new PageResponse<>(List.of(
+                        ConfiteriaPresentacionResponse.builder().codigo(3).build()),
+                        0, 10, 1, 1, true, true, List.of()));
 
         MvcResult result = mockMvc.perform(get("/api/presentaciones").param("confiteria", "5"))
                 .andExpect(status().isOk())
-                .andExpect(jsonPath("$[0].codigo").value(3))
+                .andExpect(jsonPath("$.content[0].codigo").value(3))
                 .andReturn();
+
+        org.mockito.ArgumentCaptor<com.unicine.transfer.dto.request.PresentacionFiltro> captor =
+                org.mockito.ArgumentCaptor.forClass(
+                        com.unicine.transfer.dto.request.PresentacionFiltro.class);
+        org.mockito.Mockito.verify(presentacionServicio).listarPaginado(captor.capture(), any());
+        org.junit.jupiter.api.Assertions.assertEquals(5, captor.getValue().confiteria());
         sout("filtrarPorConfiteria200", result);
     }
 

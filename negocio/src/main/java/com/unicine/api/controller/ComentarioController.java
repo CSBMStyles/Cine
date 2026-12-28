@@ -1,7 +1,8 @@
 package com.unicine.api.controller;
 
-import java.util.List;
+import java.util.Set;
 
+import org.springframework.data.domain.Sort;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.security.core.annotation.AuthenticationPrincipal;
@@ -19,9 +20,11 @@ import org.springframework.web.bind.annotation.RestController;
 import com.unicine.enums.user.TipoUsuario;
 import com.unicine.security.UsuarioPrincipal;
 import com.unicine.service.movie.ComentarioServicio;
+import com.unicine.transfer.dto.request.ComentarioFiltro;
 import com.unicine.transfer.dto.request.ComentarioRequest;
 import com.unicine.transfer.dto.response.ComentarioResponse;
-import com.unicine.util.pagination.PaginadoManual;
+import com.unicine.util.pagination.PageResponse;
+import com.unicine.util.pagination.PageableFactory;
 
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.tags.Tag;
@@ -37,6 +40,9 @@ import jakarta.validation.constraints.Positive;
 @Validated
 @Tag(name = "Comentarios", description = "Reseñas de películas y reacciones")
 public class ComentarioController {
+
+    private static final Set<String> CAMPOS_ORDENABLES =
+            Set.of("codigo", "fecha", "likes", "dislikes");
 
     private final ComentarioServicio comentarioServicio;
 
@@ -147,22 +153,21 @@ public class ComentarioController {
 
     @GetMapping
     @Operation(summary = "Listar comentarios",
-            description = "Lectura pública. Filtros: ?pelicula=&cliente= | ?page=&size=")
-    public ResponseEntity<List<ComentarioResponse>> listar(
+            description = "Lectura pública. Filtros: ?pelicula=&cliente= | "
+                    + "paginación: ?page=0&size=10&sort=codigo|fecha|likes|dislikes&direction=asc|desc. "
+                    + "Orden por defecto fecha DESC.")
+    public ResponseEntity<PageResponse<ComentarioResponse>> listar(
             @RequestParam(required = false) Integer pelicula,
             @RequestParam(required = false) Integer cliente,
             @RequestParam(required = false) Integer page,
-            @RequestParam(required = false) Integer size) throws Exception {
-        if (pelicula != null) {
-            return ResponseEntity.ok(comentarioServicio.listarPorPelicula(pelicula));
-        }
-        if (cliente != null) {
-            return ResponseEntity.ok(comentarioServicio.listarPorCliente(cliente));
-        }
-        if (page != null || size != null) {
-            return ResponseEntity.ok(PaginadoManual.paginar(comentarioServicio.listar(), page, size));
-        }
-        return ResponseEntity.ok(comentarioServicio.listar());
+            @RequestParam(required = false) Integer size,
+            @RequestParam(required = false) String sort,
+            @RequestParam(required = false) String direction) {
+
+        var pageable = PageableFactory.of(page, size, sort, direction,
+                CAMPOS_ORDENABLES, "fecha", Sort.Direction.DESC);
+        var filtro = new ComentarioFiltro(pelicula, cliente);
+        return ResponseEntity.ok(comentarioServicio.listarPaginado(filtro, pageable));
     }
 
     // !SECTION

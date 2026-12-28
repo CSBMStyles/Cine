@@ -4,9 +4,13 @@ import java.time.LocalDateTime;
 import java.util.List;
 import java.util.Optional;
 
+import com.unicine.transfer.dto.request.CuponFiltro;
 import com.unicine.transfer.dto.request.CuponRequest;
 import com.unicine.transfer.dto.response.CuponResponse;
+import com.unicine.util.pagination.PageResponse;
 import com.unicine.util.validation.catalog.ValidationMessages;
+
+import org.springframework.data.domain.Pageable;
 
 import jakarta.validation.Valid;
 import jakarta.validation.constraints.NotNull;
@@ -36,6 +40,8 @@ public interface CuponServicio {
     List<CuponResponse> listar();
 
     List<CuponResponse> listarPaginado();
+
+    PageResponse<CuponResponse> listarPaginado(CuponFiltro filtro, Pageable pageable);
 
     // !SECTION
     // SECTION: Metodos de negocio

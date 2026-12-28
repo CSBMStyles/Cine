@@ -5,7 +5,11 @@ import java.util.List;
 import java.util.Optional;
 
 import com.unicine.transfer.dto.request.ConfiteriaPresentacionRequest;
+import com.unicine.transfer.dto.request.PresentacionFiltro;
 import com.unicine.transfer.dto.response.ConfiteriaPresentacionResponse;
+import com.unicine.util.pagination.PageResponse;
+
+import org.springframework.data.domain.Pageable;
 
 import jakarta.validation.Valid;
 import jakarta.validation.constraints.NotNull;
@@ -41,6 +45,8 @@ public interface ConfiteriaPresentacionServicio {
             Integer codigo) throws Exception;
 
     List<ConfiteriaPresentacionResponse> listar();
+
+    PageResponse<ConfiteriaPresentacionResponse> listarPaginado(PresentacionFiltro filtro, Pageable pageable);
 
     List<ConfiteriaPresentacionResponse> listarPorConfiteria(Integer codigoConfiteria) throws Exception;
 

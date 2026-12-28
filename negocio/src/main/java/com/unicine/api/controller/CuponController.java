@@ -1,6 +1,7 @@
 package com.unicine.api.controller;
 
 import java.util.List;
+import java.util.Set;
 
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
@@ -18,9 +19,11 @@ import org.springframework.web.bind.annotation.RestController;
 
 import com.unicine.security.UsuarioPrincipal;
 import com.unicine.service.purchase.CuponServicio;
+import com.unicine.transfer.dto.request.CuponFiltro;
 import com.unicine.transfer.dto.request.CuponRequest;
 import com.unicine.transfer.dto.response.CuponResponse;
-import com.unicine.util.pagination.PaginadoManual;
+import com.unicine.util.pagination.PageResponse;
+import com.unicine.util.pagination.PageableFactory;
 
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.tags.Tag;
@@ -37,6 +40,9 @@ import jakarta.validation.constraints.PositiveOrZero;
 @Validated
 @Tag(name = "Cupones", description = "Cupones globales de descuento")
 public class CuponController {
+
+    private static final Set<String> CAMPOS_ORDENABLES =
+            Set.of("codigo", "descuento", "fechaVencimiento");
 
     private final CuponServicio cuponServicio;
 
@@ -148,13 +154,17 @@ public class CuponController {
     }
 
     @GetMapping
-    @Operation(summary = "Listar cupones", description = "Filtros: ?criterio=&min=&max= | ?page=&size=")
-    public ResponseEntity<List<CuponResponse>> listar(
+    @Operation(summary = "Listar cupones",
+            description = "Filtros: ?criterio=&min=&max= | "
+                    + "paginación: ?page=0&size=10&sort=codigo|descuento|fechaVencimiento&direction=asc|desc")
+    public ResponseEntity<PageResponse<CuponResponse>> listar(
             @RequestParam(required = false) String criterio,
             @RequestParam(required = false) @PositiveOrZero Double min,
             @RequestParam(required = false) @PositiveOrZero Double max,
             @RequestParam(required = false) Integer page,
             @RequestParam(required = false) Integer size,
+            @RequestParam(required = false) String sort,
+            @RequestParam(required = false) String direction,
             @AuthenticationPrincipal UsuarioPrincipal principal) throws Exception {
         if (principal == null) {
             return ResponseEntity.status(HttpStatus.UNAUTHORIZED).build();
@@ -162,16 +172,8 @@ public class CuponController {
         if (!principal.esAdministrador()) {
             return ResponseEntity.status(HttpStatus.FORBIDDEN).build();
         }
-        if (criterio != null && !criterio.isBlank()) {
-            return ResponseEntity.ok(cuponServicio.buscarPorCriterio(criterio));
-        }
-        if (min != null && max != null) {
-            return ResponseEntity.ok(cuponServicio.listarPorRangoDescuento(min, max));
-        }
-        if (page != null || size != null) {
-            return ResponseEntity.ok(PaginadoManual.paginar(cuponServicio.listar(), page, size));
-        }
-        return ResponseEntity.ok(cuponServicio.listar());
+        var pageable = PageableFactory.of(page, size, sort, direction, CAMPOS_ORDENABLES, "codigo");
+        return ResponseEntity.ok(cuponServicio.listarPaginado(new CuponFiltro(criterio, min, max), pageable));
     }
 
     // !SECTION

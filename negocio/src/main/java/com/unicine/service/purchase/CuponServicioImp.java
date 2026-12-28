@@ -4,17 +4,24 @@ import java.time.LocalDateTime;
 import java.util.List;
 import java.util.Optional;
 
+import org.springframework.data.domain.Page;
 import org.springframework.data.domain.PageRequest;
+import org.springframework.data.domain.Pageable;
+import org.springframework.data.jpa.domain.Specification;
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
 import org.springframework.validation.annotation.Validated;
 
 import com.unicine.entity.purchase.Cupon;
 import com.unicine.exception.BusinessRuleException;
 import com.unicine.exception.ResourceNotFoundException;
 import com.unicine.repository.purchase.CuponRepo;
+import com.unicine.repository.purchase.CuponSpecifications;
+import com.unicine.transfer.dto.request.CuponFiltro;
 import com.unicine.transfer.dto.request.CuponRequest;
 import com.unicine.transfer.dto.response.CuponResponse;
 import com.unicine.transfer.mapper.CuponMapper;
+import com.unicine.util.pagination.PageResponse;
 import com.unicine.util.validation.catalog.domain.PurchaseErrorCatalog;
 
 /**
@@ -113,6 +120,19 @@ public class CuponServicioImp implements CuponServicio {
     @Override
     public List<CuponResponse> listarPaginado() {
         return cuponMapper.toResponseList(cuponRepo.findAll(PageRequest.of(0, 10)).toList());
+    }
+
+    @Override
+    @Transactional(readOnly = true)
+    public PageResponse<CuponResponse> listarPaginado(CuponFiltro filtro, Pageable pageable) {
+
+        Specification<Cupon> especificacion = Specification.allOf(
+                CuponSpecifications.criterio(filtro.criterio()),
+                CuponSpecifications.descuentoMin(filtro.min()),
+                CuponSpecifications.descuentoMax(filtro.max()));
+
+        Page<Cupon> pagina = cuponRepo.findAll(especificacion, pageable);
+        return PageResponse.from(pagina.map(cuponMapper::toResponse));
     }
 
     // !SECTION

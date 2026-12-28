@@ -7,18 +7,25 @@ import java.util.Optional;
 import java.util.function.Function;
 import java.util.stream.Collectors;
 
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.Pageable;
+import org.springframework.data.jpa.domain.Specification;
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
 import org.springframework.validation.annotation.Validated;
 
 import com.google.gson.Gson;
 import com.unicine.entity.showing.Funcion;
 import com.unicine.entity.showing.FuncionEsquema;
 import com.unicine.repository.showing.FuncionEsquemaRepo;
+import com.unicine.repository.showing.FuncionEsquemaSpecifications;
 import com.unicine.repository.showing.FuncionRepo;
 import com.unicine.repository.theater.DistribucionSillaRepo;
+import com.unicine.transfer.dto.request.FuncionEsquemaFiltro;
 import com.unicine.transfer.dto.request.FuncionEsquemaRequest;
 import com.unicine.transfer.dto.response.FuncionEsquemaResponse;
 import com.unicine.transfer.mapper.FuncionEsquemaMapper;
+import com.unicine.util.pagination.PageResponse;
 
 import com.unicine.util.validation.catalog.domain.ShowingErrorCatalog;
 import com.unicine.exception.ResourceNotFoundException;
@@ -181,5 +188,16 @@ public class FuncionEsquemaServicioImp implements FuncionEsquemaServicio {
 
     @Override
     public List<FuncionEsquemaResponse> listar() { return funcionEsquemaMapper.toResponseList(funcionEsquemaRepo.findAll()); }
+
+    @Override
+    @Transactional(readOnly = true)
+    public PageResponse<FuncionEsquemaResponse> listarPaginado(FuncionEsquemaFiltro filtro, Pageable pageable) {
+
+        Specification<FuncionEsquema> especificacion =
+                FuncionEsquemaSpecifications.funcion(filtro.funcion());
+
+        Page<FuncionEsquema> pagina = funcionEsquemaRepo.findAll(especificacion, pageable);
+        return PageResponse.from(pagina.map(funcionEsquemaMapper::toResponse));
+    }
     // !SECTION
 }

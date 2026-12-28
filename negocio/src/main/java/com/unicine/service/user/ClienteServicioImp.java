@@ -7,6 +7,8 @@ import java.util.Optional;
 
 import org.jasypt.util.password.PasswordEncryptor;
 import org.jasypt.util.password.StrongPasswordEncryptor;
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.Pageable;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 import org.springframework.validation.annotation.Validated;
@@ -16,6 +18,7 @@ import com.unicine.repository.user.ClienteRepo;
 import com.unicine.transfer.dto.request.ClienteRequest;
 import com.unicine.transfer.dto.response.ClienteResponse;
 import com.unicine.transfer.mapper.ClienteMapper;
+import com.unicine.util.pagination.PageResponse;
 import com.unicine.util.validation.catalog.domain.UserErrorCatalog;
 import com.unicine.util.validation.group.OnCreate;
 import com.unicine.exception.ResourceNotFoundException;
@@ -231,6 +234,13 @@ public class ClienteServicioImp implements ClienteServicio {
 
     @Override
     public List<ClienteResponse> listar() { return clienteMapper.toResponseList(clienteRepo.findAll()); }
+
+    @Override
+    @Transactional(readOnly = true)
+    public PageResponse<ClienteResponse> listarPaginado(Pageable pageable) {
+        Page<Cliente> pagina = clienteRepo.findAll(pageable);
+        return PageResponse.from(pagina.map(clienteMapper::toResponse));
+    }
 
     // !SECTION
 }

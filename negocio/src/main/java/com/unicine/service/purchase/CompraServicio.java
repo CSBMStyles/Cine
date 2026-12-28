@@ -5,8 +5,12 @@ import java.util.List;
 import java.util.Optional;
 
 import com.unicine.transfer.dto.request.CompraCompletaRequest;
+import com.unicine.transfer.dto.request.CompraFiltro;
 import com.unicine.transfer.dto.request.CompraRequest;
 import com.unicine.transfer.dto.response.CompraResponse;
+import com.unicine.util.pagination.PageResponse;
+
+import org.springframework.data.domain.Pageable;
 
 import jakarta.validation.Valid;
 import jakarta.validation.constraints.NotNull;
@@ -35,4 +39,6 @@ public interface CompraServicio {
     List<CompraResponse> listar();
 
     List<CompraResponse> listarPaginado();
+
+    PageResponse<CompraResponse> listarPaginado(CompraFiltro filtro, Pageable pageable);
 }

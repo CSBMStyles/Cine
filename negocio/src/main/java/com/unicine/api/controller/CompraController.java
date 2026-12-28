@@ -1,9 +1,9 @@
 package com.unicine.api.controller;
 
-import java.time.LocalDateTime;
-import java.util.Comparator;
 import java.util.List;
+import java.util.Set;
 
+import org.springframework.data.domain.Sort;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.security.core.annotation.AuthenticationPrincipal;
@@ -20,9 +20,11 @@ import com.unicine.exception.ResourceNotFoundException;
 import com.unicine.security.UsuarioPrincipal;
 import com.unicine.service.purchase.CompraServicio;
 import com.unicine.transfer.dto.request.CompraCompletaRequest;
+import com.unicine.transfer.dto.request.CompraFiltro;
 import com.unicine.transfer.dto.request.CompraRequest;
 import com.unicine.transfer.dto.response.CompraResponse;
-import com.unicine.util.pagination.PaginadoManual;
+import com.unicine.util.pagination.PageResponse;
+import com.unicine.util.pagination.PageableFactory;
 
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.tags.Tag;
@@ -38,6 +40,9 @@ import jakarta.validation.constraints.Positive;
 @Validated
 @Tag(name = "Compras", description = "Checkout y historial de compras")
 public class CompraController {
+
+    private static final Set<String> CAMPOS_ORDENABLES =
+            Set.of("codigo", "fechaCompra", "valorTotal", "estado");
 
     private final CompraServicio compraServicio;
 
@@ -129,9 +134,10 @@ public class CompraController {
 
     @GetMapping
     @Operation(summary = "Listar compras",
-            description = "Filtros: ?cliente= (solo propio o ADMIN), ?page=&size=&sort=fechaCompra&direction=asc|desc. "
-                    + "Orden por defecto fechaCompra DESC. Vacío → 200 [].")
-    public ResponseEntity<List<CompraResponse>> listar(
+            description = "Filtros: ?cliente= (solo propio o ADMIN). "
+                    + "Paginación: ?page=0&size=10&sort=codigo|fechaCompra|valorTotal|estado&direction=asc|desc. "
+                    + "Orden por defecto fechaCompra DESC. Vacío → página vacía.")
+    public ResponseEntity<PageResponse<CompraResponse>> listar(
             @RequestParam(required = false) Integer cliente,
             @RequestParam(required = false) Integer page,
             @RequestParam(required = false) Integer size,
@@ -143,42 +149,15 @@ public class CompraController {
         }
         boolean esAdmin = principal.esAdministrador();
 
-        if (cliente != null) {
-            if (!esAdmin && !principal.getCedula().equals(cliente)) {
-                return ResponseEntity.status(HttpStatus.FORBIDDEN).build();
-            }
-            try {
-                List<CompraResponse> compras =
-                        ordenar(compraServicio.obtenerComprasCliente(cliente), sort, direction);
-                return ResponseEntity.ok(PaginadoManual.paginar(compras, page, size));
-            } catch (ResourceNotFoundException e) {
-                return ResponseEntity.ok(List.of());
-            }
+        if (cliente != null && !esAdmin && !principal.getCedula().equals(cliente)) {
+            return ResponseEntity.status(HttpStatus.FORBIDDEN).build();
         }
 
-        // Sin filtro cliente: si es admin lista todo, si no solo suyas (vacío → 200 []).
-        if (esAdmin) {
-            List<CompraResponse> todas = ordenar(compraServicio.listar(), sort, direction);
-            return ResponseEntity.ok(PaginadoManual.paginar(todas, page, size));
-        } else {
-            try {
-                List<CompraResponse> mias =
-                        ordenar(compraServicio.obtenerComprasCliente(principal.getCedula()), sort, direction);
-                return ResponseEntity.ok(PaginadoManual.paginar(mias, page, size));
-            } catch (ResourceNotFoundException e) {
-                return ResponseEntity.ok(List.of());
-            }
-        }
-    }
+        var pageable = PageableFactory.of(page, size, sort, direction,
+                CAMPOS_ORDENABLES, "fechaCompra", Sort.Direction.DESC);
+        Integer clienteFiltro = cliente != null ? cliente : (esAdmin ? null : principal.getCedula());
 
-    private List<CompraResponse> ordenar(List<CompraResponse> compras, String sort, String direction) {
-        Comparator<CompraResponse> porFecha = Comparator.comparing(
-                CompraResponse::getFechaCompra, Comparator.nullsLast(LocalDateTime::compareTo))
-                .thenComparing(CompraResponse::getCodigo, Comparator.nullsLast(Integer::compareTo));
-        if ("asc".equalsIgnoreCase(direction)) {
-            return compras.stream().sorted(porFecha).toList();
-        }
-        return compras.stream().sorted(porFecha.reversed()).toList();
+        return ResponseEntity.ok(compraServicio.listarPaginado(new CompraFiltro(clienteFiltro), pageable));
     }
 
     // !SECTION

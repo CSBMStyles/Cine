@@ -29,6 +29,9 @@ import com.unicine.security.UsuarioPrincipal;
 import com.unicine.service.confiteria.ConfiteriaServicio;
 import com.unicine.transfer.dto.response.ConfiteriaResponse;
 import com.unicine.util.config.SecurityConfig;
+import com.unicine.util.pagination.PageResponse;
+
+import static org.mockito.Mockito.verify;
 
 /**
  * Tests slice para ConfiteriaController — catalogo publico + escritura protegida.
@@ -62,28 +65,61 @@ class ConfiteriaControllerTest {
         System.out.println("<<<\n");
     }
 
+    private PageResponse<ConfiteriaResponse> pagina(ConfiteriaResponse... items) {
+        return new PageResponse<>(List.of(items), 0, 10, items.length,
+                items.length == 0 ? 0 : 1, true, true, List.of());
+    }
+
     @Test
     void listarPublico200() throws Exception {
-        when(confiteriaServicio.listar()).thenReturn(List.of(
-                ConfiteriaResponse.builder().codigo(1).nombre("Crispeta").categoria(CategoriaConfiteria.SNACK).build()));
+        ConfiteriaResponse crispeta = ConfiteriaResponse.builder()
+                .codigo(1).nombre("Crispeta").categoria(CategoriaConfiteria.SNACK).build();
+        when(confiteriaServicio.listarPaginado(any(), any())).thenReturn(pagina(crispeta));
 
         MvcResult result = mockMvc.perform(get("/api/confiterias"))
                 .andExpect(status().isOk())
-                .andExpect(jsonPath("$[0].codigo").value(1))
+                .andExpect(jsonPath("$.content[0].codigo").value(1))
+                .andExpect(jsonPath("$.totalElements").value(1))
                 .andReturn();
         sout("listarPublico200", result);
     }
 
     @Test
     void filtrarPorCategoria200() throws Exception {
-        when(confiteriaServicio.listarPorCategoria(CategoriaConfiteria.SNACK)).thenReturn(List.of(
-                ConfiteriaResponse.builder().codigo(1).categoria(CategoriaConfiteria.SNACK).build()));
+        ConfiteriaResponse snack = ConfiteriaResponse.builder()
+                .codigo(1).categoria(CategoriaConfiteria.SNACK).build();
+        when(confiteriaServicio.listarPaginado(any(), any())).thenReturn(pagina(snack));
 
         MvcResult result = mockMvc.perform(get("/api/confiterias").param("categoria", "SNACK"))
                 .andExpect(status().isOk())
-                .andExpect(jsonPath("$[0].codigo").value(1))
+                .andExpect(jsonPath("$.content[0].codigo").value(1))
                 .andReturn();
+        verify(confiteriaServicio).listarPaginado(
+                org.mockito.ArgumentMatchers.argThat(f -> f.categoria() == CategoriaConfiteria.SNACK),
+                any());
         sout("filtrarPorCategoria200", result);
+    }
+
+    @Test
+    void listarSortInvalido400() throws Exception {
+        MvcResult result = mockMvc.perform(get("/api/confiterias").param("sort", "password"))
+                .andExpect(status().isBadRequest())
+                .andExpect(jsonPath("$.details[0].field").value("sort"))
+                .andReturn();
+        sout("listarSortInvalido400", result);
+    }
+
+    @Test
+    void listarPaginaVacia200() throws Exception {
+        when(confiteriaServicio.listarPaginado(any(), any())).thenReturn(
+                new PageResponse<>(List.of(), 0, 10, 0, 0, true, true, List.of()));
+
+        MvcResult result = mockMvc.perform(get("/api/confiterias").param("page", "0").param("size", "10"))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.content.length()").value(0))
+                .andExpect(jsonPath("$.totalElements").value(0))
+                .andReturn();
+        sout("listarPaginaVacia200", result);
     }
 
     @Test

@@ -2,9 +2,12 @@ package com.unicine.service.theater;
 
 import com.unicine.transfer.dto.request.DistribucionSillaRequest;
 import com.unicine.transfer.dto.response.DistribucionSillaResponse;
+import com.unicine.util.pagination.PageResponse;
 import com.unicine.util.validation.catalog.ValidationMessages;
 import java.util.List;
 import java.util.Optional;
+
+import org.springframework.data.domain.Pageable;
 
 import jakarta.validation.Valid;
 import jakarta.validation.constraints.NotNull;
@@ -29,6 +32,8 @@ public interface DistribucionSillaServicio {
     List<DistribucionSillaResponse> listar();
 
     List<DistribucionSillaResponse> listarPaginado();
+
+    PageResponse<DistribucionSillaResponse> listarPaginado(Pageable pageable);
 
     List<DistribucionSillaResponse> listarAscendente();
 

@@ -6,7 +6,10 @@ import java.util.Optional;
 
 import com.unicine.transfer.dto.request.HorarioRequest;
 import com.unicine.transfer.dto.response.HorarioResponse;
+import com.unicine.util.pagination.PageResponse;
 import com.unicine.util.validation.catalog.ValidationMessages;
+
+import org.springframework.data.domain.Pageable;
 
 import jakarta.validation.Valid;
 import jakarta.validation.constraints.NotNull;
@@ -35,6 +38,8 @@ public interface HorarioServicio {
     List<HorarioResponse> listar();
 
     List<HorarioResponse> listarPaginado();
+
+    PageResponse<HorarioResponse> listarPaginado(Pageable pageable);
 
     List<HorarioResponse> listarAscendente();
 

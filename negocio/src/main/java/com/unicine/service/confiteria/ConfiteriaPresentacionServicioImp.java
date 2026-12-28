@@ -4,7 +4,11 @@ import java.time.LocalDateTime;
 import java.util.List;
 import java.util.Optional;
 
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.Pageable;
+import org.springframework.data.jpa.domain.Specification;
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
 import org.springframework.validation.annotation.Validated;
 
 import com.unicine.entity.confiteria.ConfiteriaPresentacion;
@@ -12,10 +16,13 @@ import com.unicine.enums.confiteria.TipoCambioPrecioPresentacion;
 import com.unicine.exception.BusinessRuleException;
 import com.unicine.exception.ResourceNotFoundException;
 import com.unicine.repository.confiteria.ConfiteriaPresentacionRepo;
+import com.unicine.repository.confiteria.ConfiteriaPresentacionSpecifications;
 import com.unicine.transfer.dto.request.ConfiteriaPresentacionRequest;
 import com.unicine.transfer.dto.request.HistorialPrecioPresentacionRequest;
+import com.unicine.transfer.dto.request.PresentacionFiltro;
 import com.unicine.transfer.dto.response.ConfiteriaPresentacionResponse;
 import com.unicine.transfer.mapper.ConfiteriaPresentacionMapper;
+import com.unicine.util.pagination.PageResponse;
 import com.unicine.util.validation.catalog.domain.PurchaseErrorCatalog;
 
 /**
@@ -141,6 +148,17 @@ public class ConfiteriaPresentacionServicioImp implements ConfiteriaPresentacion
     @Override
     public List<ConfiteriaPresentacionResponse> listar() {
         return presentacionMapper.toResponseList(presentacionRepo.findAll());
+    }
+
+    @Override
+    @Transactional(readOnly = true)
+    public PageResponse<ConfiteriaPresentacionResponse> listarPaginado(PresentacionFiltro filtro, Pageable pageable) {
+
+        Specification<ConfiteriaPresentacion> especificacion =
+                ConfiteriaPresentacionSpecifications.confiteria(filtro.confiteria());
+
+        Page<ConfiteriaPresentacion> pagina = presentacionRepo.findAll(especificacion, pageable);
+        return PageResponse.from(pagina.map(presentacionMapper::toResponse));
     }
 
     @Override

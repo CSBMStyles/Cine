@@ -1,5 +1,6 @@
 package com.unicine.repository.theater;
 
+import org.springframework.data.jpa.repository.JpaSpecificationExecutor;
 import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.data.jpa.repository.Query;
 import org.springframework.stereotype.Repository;
@@ -7,7 +8,7 @@ import org.springframework.stereotype.Repository;
 import com.unicine.entity.theater.DistribucionSilla;
 
 @Repository
-public interface DistribucionSillaRepo extends JpaRepository<DistribucionSilla, Integer> {
+public interface DistribucionSillaRepo extends JpaRepository<DistribucionSilla, Integer>, JpaSpecificationExecutor<DistribucionSilla> {
     
 // Note: En la creacion del repositorio se extiende de jpa repository, se le pasa la entidad y el tipo de dato de la llave primaria
 

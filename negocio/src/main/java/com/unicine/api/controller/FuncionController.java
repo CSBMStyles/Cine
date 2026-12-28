@@ -1,9 +1,10 @@
 package com.unicine.api.controller;
 
 import java.time.LocalDate;
-import java.util.Comparator;
 import java.util.List;
+import java.util.Map;
 
+import org.springframework.data.domain.Sort;
 import org.springframework.format.annotation.DateTimeFormat;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
@@ -23,10 +24,12 @@ import com.unicine.security.UsuarioPrincipal;
 import com.unicine.service.purchase.EntradaServicio;
 import com.unicine.service.showing.FuncionServicio;
 import com.unicine.service.theater.SalaServicio;
+import com.unicine.transfer.dto.request.FuncionFiltro;
 import com.unicine.transfer.dto.request.FuncionRequest;
 import com.unicine.transfer.dto.response.DetalleSillaResponse;
 import com.unicine.transfer.dto.response.FuncionResponse;
-import com.unicine.util.pagination.PaginadoManual;
+import com.unicine.util.pagination.PageResponse;
+import com.unicine.util.pagination.PageableFactory;
 
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.tags.Tag;
@@ -41,6 +44,11 @@ import jakarta.validation.constraints.Positive;
 @Validated
 @Tag(name = "Funciones", description = "Cartelera y funciones")
 public class FuncionController {
+
+    private static final Map<String, String> CAMPOS_ORDENABLES = Map.of(
+            "codigo", "codigo",
+            "precio", "precio",
+            "fecha", "horario.fechaInicio");
 
     private final FuncionServicio funcionServicio;
     private final EntradaServicio entradaServicio;
@@ -137,8 +145,10 @@ public class FuncionController {
     }
 
     @GetMapping
-    @Operation(summary = "Listar funciones", description = "Cartelera pública. Filtros: ?pelicula=&sala=&ciudad=&fecha=YYYY-MM-DD (America/Bogota). Paginado ?page=0&size=10&sort=codigo&direction=asc|desc. Vacío → 200 []. Fecha inválida → 400.")
-    public ResponseEntity<List<FuncionResponse>> listar(
+    @Operation(summary = "Listar funciones",
+            description = "Cartelera pública. Filtros: ?pelicula=&sala=&ciudad=&fecha=YYYY-MM-DD. "
+                    + "Paginación: ?page=0&size=10&sort=codigo|precio|fecha&direction=asc|desc.")
+    public ResponseEntity<PageResponse<FuncionResponse>> listar(
             @RequestParam(required = false) Integer pelicula,
             @RequestParam(required = false) Integer sala,
             @RequestParam(required = false) Integer ciudad,
@@ -148,39 +158,10 @@ public class FuncionController {
             @RequestParam(required = false) String sort,
             @RequestParam(required = false) String direction) {
 
-        List<FuncionResponse> filtradas = funcionServicio.listar().stream()
-                .filter(f -> pelicula == null || (f.getPelicula() != null && pelicula.equals(f.getPelicula().getCodigo())))
-                .filter(f -> sala == null || (f.getSala() != null && sala.equals(f.getSala().getCodigo())))
-                .filter(f -> ciudad == null || ciudad.equals(extraerCiudadCodigo(f)))
-                .filter(f -> fecha == null || fecha.equals(extraerFechaFuncion(f)))
-                .sorted(ordenar(sort, direction))
-                .toList();
-
-        return ResponseEntity.ok(PaginadoManual.paginar(filtradas, page, size));
-    }
-
-    private Integer extraerCiudadCodigo(FuncionResponse funcion) {
-        if (funcion.getSala() == null || funcion.getSala().getTeatro() == null
-                || funcion.getSala().getTeatro().getCiudad() == null) {
-            return null;
-        }
-        return funcion.getSala().getTeatro().getCiudad().getCodigo();
-    }
-
-    private LocalDate extraerFechaFuncion(FuncionResponse funcion) {
-        if (funcion.getHorario() == null || funcion.getHorario().getFechaInicio() == null) {
-            return null;
-        }
-        return funcion.getHorario().getFechaInicio().toLocalDate();
-    }
-
-    private Comparator<FuncionResponse> ordenar(String sort, String direction) {
-        Comparator<FuncionResponse> porCodigo =
-                Comparator.comparing(FuncionResponse::getCodigo, Comparator.nullsLast(Integer::compareTo));
-        if (sort == null || sort.isBlank()) {
-            return porCodigo;
-        }
-        return "desc".equalsIgnoreCase(direction) ? porCodigo.reversed() : porCodigo;
+        var pageable = PageableFactory.of(page, size, sort, direction,
+                CAMPOS_ORDENABLES, "codigo", Sort.Direction.ASC);
+        var filtro = new FuncionFiltro(pelicula, sala, ciudad, fecha);
+        return ResponseEntity.ok(funcionServicio.listarPaginado(filtro, pageable));
     }
 
     // !SECTION

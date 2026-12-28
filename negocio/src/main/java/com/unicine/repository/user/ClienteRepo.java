@@ -2,6 +2,7 @@ package com.unicine.repository.user;
 
 import java.util.Optional;
 
+import org.springframework.data.jpa.repository.JpaSpecificationExecutor;
 import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.data.jpa.repository.Query;
 import org.springframework.stereotype.Repository;
@@ -12,7 +13,7 @@ import java.util.List;
 
 
 @Repository
-public interface ClienteRepo extends JpaRepository<Cliente, Integer> {
+public interface ClienteRepo extends JpaRepository<Cliente, Integer>, JpaSpecificationExecutor<Cliente> {
     
 // Note: En la creacion del repositorio se extiende de jpa repository, se le pasa la entidad y el tipo de dato de la llave primaria
 

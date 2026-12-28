@@ -6,9 +6,12 @@ import java.util.List;
 import java.util.Locale;
 import java.util.Optional;
 
+import org.springframework.data.domain.Page;
 import org.springframework.data.domain.PageRequest;
+import org.springframework.data.domain.Pageable;
 import org.springframework.data.domain.Sort;
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
 import org.springframework.validation.annotation.Validated;
 
 import com.unicine.entity.showing.Funcion;
@@ -19,6 +22,7 @@ import com.unicine.transfer.dto.request.HorarioRequest;
 import com.unicine.transfer.dto.response.HorarioResponse;
 import com.unicine.transfer.mapper.HorarioMapper;
 import com.unicine.util.initializer.HorarioDescuentoInit;
+import com.unicine.util.pagination.PageResponse;
 
 import com.unicine.util.validation.catalog.domain.ShowingErrorCatalog;
 import com.unicine.exception.BusinessRuleException;
@@ -174,6 +178,14 @@ public class HorarioServicioImp implements HorarioServicio {
     public List<HorarioResponse> listarPaginado() { 
 
         return horarioMapper.toResponseList(horarioRepo.findAll(PageRequest.of(0, 10)).toList());
+    }
+
+    @Override
+    @Transactional(readOnly = true)
+    public PageResponse<HorarioResponse> listarPaginado(Pageable pageable) {
+
+        Page<Horario> pagina = horarioRepo.findAll(pageable);
+        return PageResponse.from(pagina.map(horarioMapper::toResponse));
     }
 
     @Override

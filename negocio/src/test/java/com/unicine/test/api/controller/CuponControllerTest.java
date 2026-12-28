@@ -25,8 +25,12 @@ import com.unicine.api.controller.CuponController;
 import com.unicine.enums.user.TipoUsuario;
 import com.unicine.security.UsuarioPrincipal;
 import com.unicine.service.purchase.CuponServicio;
+import com.unicine.transfer.dto.request.CuponFiltro;
 import com.unicine.transfer.dto.response.CuponResponse;
 import com.unicine.util.config.SecurityConfig;
+import com.unicine.util.pagination.PageResponse;
+
+import static org.mockito.Mockito.verify;
 
 /**
  * Tests slice para CuponController — lectura autenticada, escritura ADMIN.
@@ -79,16 +83,34 @@ class CuponControllerTest {
 
     @Test
     void buscarPorCriterio200() throws Exception {
-        when(cuponServicio.buscarPorCriterio("registro")).thenReturn(List.of(
-                CuponResponse.builder().codigo(1).build()));
+        when(cuponServicio.listarPaginado(any(), any())).thenReturn(
+                new PageResponse<>(List.of(CuponResponse.builder().codigo(1).build()),
+                        0, 10, 1, 1, true, true, List.of()));
 
         MvcResult result = mockMvc.perform(get("/api/cupones")
                         .param("criterio", "registro")
                         .with(user(principalAdmin())))
                 .andExpect(status().isOk())
-                .andExpect(jsonPath("$[0].codigo").value(1))
+                .andExpect(jsonPath("$.content[0].codigo").value(1))
+                .andExpect(jsonPath("$.totalElements").value(1))
                 .andReturn();
+
+        org.mockito.ArgumentCaptor<CuponFiltro> captor = org.mockito.ArgumentCaptor.forClass(CuponFiltro.class);
+        verify(cuponServicio).listarPaginado(captor.capture(), any());
+        org.junit.jupiter.api.Assertions.assertEquals("registro", captor.getValue().criterio());
         sout("buscarPorCriterio200", result);
+    }
+
+    @Test
+    void listarSortInvalido400() throws Exception {
+        MvcResult result = mockMvc.perform(get("/api/cupones")
+                        .param("sort", "password")
+                        .with(user(principalAdmin())))
+                .andExpect(status().isBadRequest())
+                .andExpect(jsonPath("$.details[0].field").value("sort"))
+                .andReturn();
+
+        sout("listarSortInvalido400", result);
     }
 
     @Test

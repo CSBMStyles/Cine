@@ -5,9 +5,13 @@ import com.unicine.service.theater.SalaServicio;
 import java.util.List;
 import java.util.Optional;
 
+import org.springframework.data.domain.Page;
 import org.springframework.data.domain.PageRequest;
+import org.springframework.data.domain.Pageable;
 import org.springframework.data.domain.Sort;
+import org.springframework.data.jpa.domain.Specification;
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
 import org.springframework.validation.annotation.Validated;
 
 import com.unicine.entity.movie.Pelicula;
@@ -16,11 +20,14 @@ import com.unicine.entity.showing.Horario;
 import com.unicine.entity.theater.Sala;
 import com.unicine.repository.movie.PeliculaRepo;
 import com.unicine.repository.showing.FuncionRepo;
+import com.unicine.repository.showing.FuncionSpecifications;
 import com.unicine.repository.showing.HorarioRepo;
 import com.unicine.repository.theater.SalaRepo;
+import com.unicine.transfer.dto.request.FuncionFiltro;
 import com.unicine.transfer.dto.request.FuncionRequest;
 import com.unicine.transfer.dto.response.FuncionResponse;
 import com.unicine.transfer.mapper.FuncionMapper;
+import com.unicine.util.pagination.PageResponse;
 
 import com.unicine.util.validation.catalog.domain.MovieErrorCatalog;
 import com.unicine.util.validation.catalog.domain.ShowingErrorCatalog;
@@ -192,6 +199,20 @@ public class FuncionServicioImp implements FuncionServicio {
     public List<FuncionResponse> listarPaginado() { 
 
         return funcionMapper.toResponseList(funcionRepo.findAll(PageRequest.of(0, 5, Sort.by("codigo").ascending())).toList());
+    }
+
+    @Override
+    @Transactional(readOnly = true)
+    public PageResponse<FuncionResponse> listarPaginado(FuncionFiltro filtro, Pageable pageable) {
+
+        Specification<Funcion> especificacion = Specification.allOf(
+                FuncionSpecifications.pelicula(filtro.pelicula()),
+                FuncionSpecifications.sala(filtro.sala()),
+                FuncionSpecifications.ciudad(filtro.ciudad()),
+                FuncionSpecifications.fecha(filtro.fecha()));
+
+        Page<Funcion> pagina = funcionRepo.findAll(especificacion, pageable);
+        return PageResponse.from(pagina.map(funcionMapper::toResponse));
     }
 
     @Override

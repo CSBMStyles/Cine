@@ -32,6 +32,7 @@ import com.unicine.transfer.dto.response.FuncionResponse;
 import com.unicine.transfer.dto.response.SalaResponse;
 import com.unicine.transfer.dto.response.TeatroResponse;
 import com.unicine.util.config.SecurityConfig;
+import com.unicine.util.pagination.PageResponse;
 import com.unicine.util.validation.catalog.domain.ShowingErrorCatalog;
 
 /**
@@ -67,27 +68,37 @@ class FuncionEsquemaControllerTest {
 
     @Test
     void listarPublico200() throws Exception {
-        when(esquemaServicio.listar()).thenReturn(List.of(
-                FuncionEsquemaResponse.builder().codigo(1).funcionCodigo(6).build()));
+        when(esquemaServicio.listarPaginado(any(), any())).thenReturn(
+                new PageResponse<>(List.of(
+                        FuncionEsquemaResponse.builder().codigo(1).funcionCodigo(6).build()),
+                        0, 10, 1, 1, true, true, List.of()));
 
         MvcResult result = mockMvc.perform(get("/api/funcion-esquemas"))
                 .andExpect(status().isOk())
-                .andExpect(jsonPath("$[0].codigo").value(1))
+                .andExpect(jsonPath("$.content[0].codigo").value(1))
+                .andExpect(jsonPath("$.totalElements").value(1))
                 .andReturn();
         sout("listarPublico200", result);
     }
 
     @Test
     void filtrarPorFuncion200() throws Exception {
-        when(esquemaServicio.listar()).thenReturn(List.of(
-                FuncionEsquemaResponse.builder().codigo(1).funcionCodigo(6).build(),
-                FuncionEsquemaResponse.builder().codigo(2).funcionCodigo(7).build()));
+        when(esquemaServicio.listarPaginado(any(), any())).thenReturn(
+                new PageResponse<>(List.of(
+                        FuncionEsquemaResponse.builder().codigo(1).funcionCodigo(6).build()),
+                        0, 10, 1, 1, true, true, List.of()));
 
         MvcResult result = mockMvc.perform(get("/api/funcion-esquemas").param("funcion", "6"))
                 .andExpect(status().isOk())
-                .andExpect(jsonPath("$.length()").value(1))
-                .andExpect(jsonPath("$[0].codigo").value(1))
+                .andExpect(jsonPath("$.content.length()").value(1))
+                .andExpect(jsonPath("$.content[0].codigo").value(1))
                 .andReturn();
+
+        org.mockito.ArgumentCaptor<com.unicine.transfer.dto.request.FuncionEsquemaFiltro> captor =
+                org.mockito.ArgumentCaptor.forClass(
+                        com.unicine.transfer.dto.request.FuncionEsquemaFiltro.class);
+        org.mockito.Mockito.verify(esquemaServicio).listarPaginado(captor.capture(), any());
+        org.junit.jupiter.api.Assertions.assertEquals(6, captor.getValue().funcion());
         sout("filtrarPorFuncion200", result);
     }
 
