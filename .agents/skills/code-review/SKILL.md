@@ -24,6 +24,7 @@ Adapted from `mattpocock/skills` (`skills/engineering/code-review`, commit `349e
 
 - Use only to review a diff against a fixed point.
 - Do not replace other skills: `security-review` audits vulnerabilities, `council` handles architecture/approach decisions, `grill-me`/`grill-with-docs` run design interviews, `solidifier`/`clean-code` guide refactors. None of those does the two-axis diff check.
+- `converge` audits the present codebase against a Notion task/requirement after implementation; this skill remains the diff-based check since a fixed point.
 - One pass is a list of leads. Do not loop the review until it comes back clean; every fix adds new code and the judgement-call half can surface new smells forever. Act on cited findings, then stop.
 
 ## Process
