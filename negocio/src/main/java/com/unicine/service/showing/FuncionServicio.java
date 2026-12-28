@@ -5,9 +5,13 @@ import java.util.Optional;
 
 import com.unicine.entity.showing.Horario;
 import com.unicine.entity.theater.Sala;
+import com.unicine.transfer.dto.request.FuncionFiltro;
 import com.unicine.transfer.dto.request.FuncionRequest;
 import com.unicine.transfer.dto.response.FuncionResponse;
+import com.unicine.util.pagination.PageResponse;
 import com.unicine.util.validation.catalog.ValidationMessages;
+
+import org.springframework.data.domain.Pageable;
 
 import jakarta.validation.Valid;
 import jakarta.validation.constraints.NotNull;
@@ -32,6 +36,8 @@ public interface FuncionServicio {
     List<FuncionResponse> listar();
 
     List<FuncionResponse> listarPaginado();
+
+    PageResponse<FuncionResponse> listarPaginado(FuncionFiltro filtro, Pageable pageable);
 
     List<FuncionResponse> listarAscendente();
 

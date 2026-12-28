@@ -1,6 +1,7 @@
 package com.unicine.api.controller;
 
 import java.util.List;
+import java.util.Set;
 
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
@@ -19,9 +20,11 @@ import org.springframework.web.bind.annotation.RestController;
 import com.unicine.security.UsuarioPrincipal;
 import com.unicine.service.showing.FuncionEsquemaServicio;
 import com.unicine.service.showing.FuncionServicio;
+import com.unicine.transfer.dto.request.FuncionEsquemaFiltro;
 import com.unicine.transfer.dto.request.FuncionEsquemaRequest;
 import com.unicine.transfer.dto.response.FuncionEsquemaResponse;
-import com.unicine.util.pagination.PaginadoManual;
+import com.unicine.util.pagination.PageResponse;
+import com.unicine.util.pagination.PageableFactory;
 
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.tags.Tag;
@@ -37,6 +40,8 @@ import jakarta.validation.constraints.Positive;
 @Validated
 @Tag(name = "Esquemas de función", description = "Ocupación de sillas por función")
 public class FuncionEsquemaController {
+
+    private static final Set<String> CAMPOS_ORDENABLES = Set.of("codigo");
 
     private final FuncionEsquemaServicio esquemaServicio;
     private final FuncionServicio funcionServicio;
@@ -123,18 +128,19 @@ public class FuncionEsquemaController {
     }
 
     @GetMapping
-    @Operation(summary = "Listar esquemas", description = "Lectura pública. Filtros: ?funcion= | ?page=&size=")
-    public ResponseEntity<List<FuncionEsquemaResponse>> listar(
+    @Operation(summary = "Listar esquemas",
+            description = "Lectura pública. Filtros: ?funcion= | "
+                    + "paginación: ?page=0&size=10&sort=codigo&direction=asc|desc")
+    public ResponseEntity<PageResponse<FuncionEsquemaResponse>> listar(
             @RequestParam(required = false) Integer funcion,
             @RequestParam(required = false) Integer page,
-            @RequestParam(required = false) Integer size) {
-        List<FuncionEsquemaResponse> esquemas = esquemaServicio.listar();
-        if (funcion != null) {
-            esquemas = esquemas.stream()
-                    .filter(e -> funcion.equals(e.getFuncionCodigo()))
-                    .toList();
-        }
-        return ResponseEntity.ok(PaginadoManual.paginar(esquemas, page, size));
+            @RequestParam(required = false) Integer size,
+            @RequestParam(required = false) String sort,
+            @RequestParam(required = false) String direction) {
+
+        var pageable = PageableFactory.of(page, size, sort, direction, CAMPOS_ORDENABLES, "codigo");
+        return ResponseEntity.ok(esquemaServicio.listarPaginado(
+                new FuncionEsquemaFiltro(funcion), pageable));
     }
 
     // !SECTION

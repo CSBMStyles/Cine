@@ -1,6 +1,6 @@
 package com.unicine.api.controller;
 
-import java.util.List;
+import java.util.Set;
 
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
@@ -19,9 +19,11 @@ import org.springframework.web.bind.annotation.RestController;
 import com.unicine.enums.confiteria.CategoriaConfiteria;
 import com.unicine.security.UsuarioPrincipal;
 import com.unicine.service.confiteria.ConfiteriaServicio;
+import com.unicine.transfer.dto.request.ConfiteriaFiltro;
 import com.unicine.transfer.dto.request.ConfiteriaRequest;
 import com.unicine.transfer.dto.response.ConfiteriaResponse;
-import com.unicine.util.pagination.PaginadoManual;
+import com.unicine.util.pagination.PageResponse;
+import com.unicine.util.pagination.PageableFactory;
 
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.tags.Tag;
@@ -37,6 +39,8 @@ import jakarta.validation.constraints.Positive;
 @Validated
 @Tag(name = "Confiterías", description = "Catálogo y administración de confitería")
 public class ConfiteriaController {
+
+    private static final Set<String> CAMPOS_ORDENABLES = Set.of("codigo", "nombre", "categoria");
 
     private final ConfiteriaServicio confiteriaServicio;
 
@@ -108,22 +112,19 @@ public class ConfiteriaController {
 
     @GetMapping
     @Operation(summary = "Listar confitería",
-            description = "Catálogo público. Filtros: ?categoria=SNACK&nombre=crispeta | ?page=&size=")
-    public ResponseEntity<List<ConfiteriaResponse>> listar(
+            description = "Catálogo público. Filtros: ?categoria=SNACK&nombre=crispeta | "
+                    + "paginación: ?page=0&size=10&sort=codigo|nombre|categoria&direction=asc|desc")
+    public ResponseEntity<PageResponse<ConfiteriaResponse>> listar(
             @RequestParam(required = false) CategoriaConfiteria categoria,
             @RequestParam(required = false) String nombre,
             @RequestParam(required = false) Integer page,
-            @RequestParam(required = false) Integer size) throws Exception {
-        if (categoria != null) {
-            return ResponseEntity.ok(confiteriaServicio.listarPorCategoria(categoria));
-        }
-        if (nombre != null && !nombre.isBlank()) {
-            return ResponseEntity.ok(confiteriaServicio.buscarPorNombre(nombre));
-        }
-        if (page != null || size != null) {
-            return ResponseEntity.ok(PaginadoManual.paginar(confiteriaServicio.listar(), page, size));
-        }
-        return ResponseEntity.ok(confiteriaServicio.listar());
+            @RequestParam(required = false) Integer size,
+            @RequestParam(required = false) String sort,
+            @RequestParam(required = false) String direction) {
+
+        var pageable = PageableFactory.of(page, size, sort, direction, CAMPOS_ORDENABLES, "codigo");
+        var filtro = new ConfiteriaFiltro(categoria, nombre);
+        return ResponseEntity.ok(confiteriaServicio.listarPaginado(filtro, pageable));
     }
 
     // !SECTION

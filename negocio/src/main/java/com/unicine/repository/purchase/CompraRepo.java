@@ -4,6 +4,7 @@ import com.unicine.entity.purchase.Compra;
 import com.unicine.enums.purchase.MedioPago;
 import com.unicine.transfer.dto.response.DetalleCompraResponse;
 
+import org.springframework.data.jpa.repository.JpaSpecificationExecutor;
 import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.data.jpa.repository.Query;
 import org.springframework.stereotype.Repository;
@@ -11,7 +12,7 @@ import java.time.LocalDateTime;
 import java.util.List;
 
 @Repository
-public interface CompraRepo extends JpaRepository<Compra, Integer> {
+public interface CompraRepo extends JpaRepository<Compra, Integer>, JpaSpecificationExecutor<Compra> {
     
 // Note: En la creacion del repositorio se extiende de jpa repository, se le pasa la entidad y el tipo de dato de la llave primaria
 

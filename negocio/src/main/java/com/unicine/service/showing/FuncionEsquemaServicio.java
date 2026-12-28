@@ -3,9 +3,13 @@ package com.unicine.service.showing;
 import java.util.List;
 import java.util.Optional;
 
+import com.unicine.transfer.dto.request.FuncionEsquemaFiltro;
 import com.unicine.transfer.dto.request.FuncionEsquemaRequest;
 import com.unicine.transfer.dto.response.FuncionEsquemaResponse;
+import com.unicine.util.pagination.PageResponse;
 import com.unicine.util.validation.catalog.ValidationMessages;
+
+import org.springframework.data.domain.Pageable;
 
 import jakarta.validation.Valid;
 import jakarta.validation.constraints.NotNull;
@@ -28,4 +32,6 @@ public interface FuncionEsquemaServicio {
     Optional<FuncionEsquemaResponse> obtener(@NotNull(message = ValidationMessages.ID_NOT_NULL) @Positive(message = ValidationMessages.ID_POSITIVE) Integer codigo) throws Exception;
 
     List<FuncionEsquemaResponse> listar();
+
+    PageResponse<FuncionEsquemaResponse> listarPaginado(FuncionEsquemaFiltro filtro, Pageable pageable);
 }

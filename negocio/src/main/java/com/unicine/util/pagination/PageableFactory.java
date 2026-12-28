@@ -1,5 +1,7 @@
 package com.unicine.util.pagination;
 
+import java.util.LinkedHashMap;
+import java.util.Map;
 import java.util.Set;
 
 import org.springframework.data.domain.PageRequest;
@@ -12,7 +14,8 @@ import com.unicine.exception.InvalidPaginationException;
  * Construye un {@link Pageable} validado.
  *
  * <p>La lista blanca de campos evita que un cliente ordene por columnas
- * arbitrarias o provoque un {@code PropertyReferenceException}.</p>
+ * arbitrarias o provoque un {@code PropertyReferenceException}. Los alias
+ * permiten exponer nombres de orden distintos a las propiedades de la entidad.</p>
  */
 public final class PageableFactory {
 
@@ -30,6 +33,32 @@ public final class PageableFactory {
             String direction,
             Set<String> allowedSortFields,
             String defaultSortField) {
+        return of(page, size, sort, direction, allowedSortFields, defaultSortField, Sort.Direction.ASC);
+    }
+
+    public static Pageable of(
+            Integer page,
+            Integer size,
+            String sort,
+            String direction,
+            Set<String> allowedSortFields,
+            String defaultSortField,
+            Sort.Direction defaultDirection) {
+        Map<String, String> aliasMap = new LinkedHashMap<>();
+        if (allowedSortFields != null) {
+            allowedSortFields.forEach(field -> aliasMap.put(field, field));
+        }
+        return of(page, size, sort, direction, aliasMap, defaultSortField, defaultDirection);
+    }
+
+    public static Pageable of(
+            Integer page,
+            Integer size,
+            String sort,
+            String direction,
+            Map<String, String> allowedSortFields,
+            String defaultSortField,
+            Sort.Direction defaultDirection) {
 
         int pageNumber = page == null ? DEFAULT_PAGE : page;
         int pageSize = size == null ? DEFAULT_SIZE : size;
@@ -46,16 +75,20 @@ public final class PageableFactory {
             return PageRequest.of(pageNumber, pageSize);
         }
 
-        Set<String> allowed = allowedSortFields == null ? Set.of() : allowedSortFields;
-        if (!allowed.contains(field)) {
+        Map<String, String> allowed = allowedSortFields == null ? Map.of() : allowedSortFields;
+        String property = allowed.get(field);
+        if (property == null) {
             throw new InvalidPaginationException("sort", "campo no permitido: " + field);
         }
 
-        return PageRequest.of(pageNumber, pageSize, Sort.by(parseDirection(direction), field));
+        return PageRequest.of(pageNumber, pageSize, Sort.by(parseDirection(direction, defaultDirection), property));
     }
 
-    private static Sort.Direction parseDirection(String direction) {
-        if (direction == null || direction.isBlank() || "asc".equalsIgnoreCase(direction)) {
+    private static Sort.Direction parseDirection(String direction, Sort.Direction defaultDirection) {
+        if (direction == null || direction.isBlank()) {
+            return defaultDirection == null ? Sort.Direction.ASC : defaultDirection;
+        }
+        if ("asc".equalsIgnoreCase(direction)) {
             return Sort.Direction.ASC;
         }
         if ("desc".equalsIgnoreCase(direction)) {

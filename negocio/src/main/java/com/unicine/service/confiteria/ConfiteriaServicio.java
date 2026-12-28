@@ -5,8 +5,12 @@ import java.util.List;
 import java.util.Optional;
 
 import com.unicine.enums.confiteria.CategoriaConfiteria;
+import com.unicine.transfer.dto.request.ConfiteriaFiltro;
 import com.unicine.transfer.dto.request.ConfiteriaRequest;
 import com.unicine.transfer.dto.response.ConfiteriaResponse;
+import com.unicine.util.pagination.PageResponse;
+
+import org.springframework.data.domain.Pageable;
 
 import jakarta.validation.Valid;
 import jakarta.validation.constraints.NotNull;
@@ -46,6 +50,8 @@ public interface ConfiteriaServicio {
     List<ConfiteriaResponse> listar();
 
     List<ConfiteriaResponse> listarPaginado();
+
+    PageResponse<ConfiteriaResponse> listarPaginado(ConfiteriaFiltro filtro, Pageable pageable);
 
     // !SECTION
     // SECTION: Metodos de negocio

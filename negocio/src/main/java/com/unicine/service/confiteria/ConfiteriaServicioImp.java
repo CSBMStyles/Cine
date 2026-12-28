@@ -3,17 +3,24 @@ package com.unicine.service.confiteria;
 import java.util.List;
 import java.util.Optional;
 
+import org.springframework.data.domain.Page;
 import org.springframework.data.domain.PageRequest;
+import org.springframework.data.domain.Pageable;
+import org.springframework.data.jpa.domain.Specification;
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
 import org.springframework.validation.annotation.Validated;
 
 import com.unicine.entity.confiteria.Confiteria;
 import com.unicine.enums.confiteria.CategoriaConfiteria;
 import com.unicine.exception.ResourceNotFoundException;
 import com.unicine.repository.confiteria.ConfiteriaRepo;
+import com.unicine.repository.confiteria.ConfiteriaSpecifications;
+import com.unicine.transfer.dto.request.ConfiteriaFiltro;
 import com.unicine.transfer.dto.request.ConfiteriaRequest;
 import com.unicine.transfer.dto.response.ConfiteriaResponse;
 import com.unicine.transfer.mapper.ConfiteriaMapper;
+import com.unicine.util.pagination.PageResponse;
 import com.unicine.util.validation.catalog.domain.PurchaseErrorCatalog;
 
 /**
@@ -111,6 +118,18 @@ public class ConfiteriaServicioImp implements ConfiteriaServicio {
     @Override
     public List<ConfiteriaResponse> listarPaginado() {
         return confiteriaMapper.toResponseList(confiteriaRepo.findAll(PageRequest.of(0, 10)).toList());
+    }
+
+    @Override
+    @Transactional(readOnly = true)
+    public PageResponse<ConfiteriaResponse> listarPaginado(ConfiteriaFiltro filtro, Pageable pageable) {
+
+        Specification<Confiteria> especificacion = Specification.allOf(
+                ConfiteriaSpecifications.categoria(filtro.categoria()),
+                ConfiteriaSpecifications.nombre(filtro.nombre()));
+
+        Page<Confiteria> pagina = confiteriaRepo.findAll(especificacion, pageable);
+        return PageResponse.from(pagina.map(confiteriaMapper::toResponse));
     }
 
     // !SECTION

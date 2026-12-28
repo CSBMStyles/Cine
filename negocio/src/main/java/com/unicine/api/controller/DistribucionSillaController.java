@@ -1,6 +1,6 @@
 package com.unicine.api.controller;
 
-import java.util.List;
+import java.util.Set;
 
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
@@ -20,7 +20,8 @@ import com.unicine.security.UsuarioPrincipal;
 import com.unicine.service.theater.DistribucionSillaServicio;
 import com.unicine.transfer.dto.request.DistribucionSillaRequest;
 import com.unicine.transfer.dto.response.DistribucionSillaResponse;
-import com.unicine.util.pagination.PaginadoManual;
+import com.unicine.util.pagination.PageResponse;
+import com.unicine.util.pagination.PageableFactory;
 
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.tags.Tag;
@@ -36,6 +37,9 @@ import jakarta.validation.constraints.Positive;
 @Validated
 @Tag(name = "Distribuciones de silla", description = "Layouts de sillas por sala")
 public class DistribucionSillaController {
+
+    private static final Set<String> CAMPOS_ORDENABLES =
+            Set.of("codigo", "filas", "columnas", "totalSillas");
 
     private final DistribucionSillaServicio distribucionServicio;
 
@@ -108,12 +112,17 @@ public class DistribucionSillaController {
     }
 
     @GetMapping
-    @Operation(summary = "Listar distribuciones", description = "Lectura pública. ?page=&size=")
-    public ResponseEntity<List<DistribucionSillaResponse>> listar(
+    @Operation(summary = "Listar distribuciones",
+            description = "Lectura pública. "
+                    + "?page=0&size=10&sort=codigo|filas|columnas|totalSillas&direction=asc|desc")
+    public ResponseEntity<PageResponse<DistribucionSillaResponse>> listar(
             @RequestParam(required = false) Integer page,
             @RequestParam(required = false) Integer size,
+            @RequestParam(required = false) String sort,
+            @RequestParam(required = false) String direction,
             @AuthenticationPrincipal UsuarioPrincipal principal) {
-        return ResponseEntity.ok(PaginadoManual.paginar(distribucionServicio.listar(), page, size));
+        var pageable = PageableFactory.of(page, size, sort, direction, CAMPOS_ORDENABLES, "codigo");
+        return ResponseEntity.ok(distribucionServicio.listarPaginado(pageable));
     }
 
     // !SECTION

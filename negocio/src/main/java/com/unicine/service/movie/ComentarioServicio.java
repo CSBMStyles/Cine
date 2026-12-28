@@ -3,9 +3,13 @@ package com.unicine.service.movie;
 import java.util.List;
 import java.util.Optional;
 
+import com.unicine.transfer.dto.request.ComentarioFiltro;
 import com.unicine.transfer.dto.request.ComentarioRequest;
 import com.unicine.transfer.dto.response.ComentarioResponse;
+import com.unicine.util.pagination.PageResponse;
 import com.unicine.util.validation.catalog.ValidationMessages;
+
+import org.springframework.data.domain.Pageable;
 
 import jakarta.validation.Valid;
 import jakarta.validation.constraints.NotNull;
@@ -77,6 +81,8 @@ public interface ComentarioServicio {
     List<ComentarioResponse> listar();
 
     List<ComentarioResponse> listarPaginado();
+
+    PageResponse<ComentarioResponse> listarPaginado(ComentarioFiltro filtro, Pageable pageable);
 
     // !SECTION
 

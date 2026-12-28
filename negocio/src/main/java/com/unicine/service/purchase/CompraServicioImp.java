@@ -5,7 +5,10 @@ import java.time.ZoneId;
 import java.util.List;
 import java.util.Optional;
 
+import org.springframework.data.domain.Page;
 import org.springframework.data.domain.PageRequest;
+import org.springframework.data.domain.Pageable;
+import org.springframework.data.jpa.domain.Specification;
 import org.springframework.dao.DataIntegrityViolationException;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -21,17 +24,20 @@ import com.unicine.exception.BusinessRuleException;
 import com.unicine.exception.ResourceNotFoundException;
 import com.unicine.repository.purchase.CompraConfiteriaRepo;
 import com.unicine.repository.purchase.CompraRepo;
+import com.unicine.repository.purchase.CompraSpecifications;
 import com.unicine.repository.purchase.CuponClienteRepo;
 import com.unicine.repository.purchase.EntradaRepo;
 import com.unicine.repository.showing.FuncionRepo;
 import com.unicine.repository.user.ClienteRepo;
 import com.unicine.transfer.dto.request.CompraCompletaRequest;
+import com.unicine.transfer.dto.request.CompraFiltro;
 import com.unicine.transfer.dto.request.CompraRequest;
 import com.unicine.transfer.dto.request.EntradaRequest;
 import com.unicine.transfer.dto.response.CompraResponse;
 import com.unicine.transfer.mapper.CompraConfiteriaMapper;
 import com.unicine.transfer.mapper.CompraMapper;
 import com.unicine.transfer.mapper.EntradaMapper;
+import com.unicine.util.pagination.PageResponse;
 import com.unicine.util.validation.catalog.domain.PurchaseErrorCatalog;
 import com.unicine.util.validation.catalog.domain.ShowingErrorCatalog;
 import com.unicine.util.validation.catalog.domain.UserErrorCatalog;
@@ -287,6 +293,16 @@ public class CompraServicioImp implements CompraServicio {
     @Override
     public List<CompraResponse> listarPaginado() {
         return compraMapper.toResponseList(compraRepo.findAll(PageRequest.of(0, 10)).toList());
+    }
+
+    @Override
+    @Transactional(readOnly = true)
+    public PageResponse<CompraResponse> listarPaginado(CompraFiltro filtro, Pageable pageable) {
+
+        Specification<Compra> especificacion = CompraSpecifications.cliente(filtro.cliente());
+
+        Page<Compra> pagina = compraRepo.findAll(especificacion, pageable);
+        return PageResponse.from(pagina.map(compraMapper::toResponse));
     }
 
     // !SECTION

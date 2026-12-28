@@ -6,6 +6,9 @@ import java.util.Optional;
 import com.unicine.entity.user.Cliente;
 import com.unicine.transfer.dto.request.ClienteRequest;
 import com.unicine.transfer.dto.response.ClienteResponse;
+import com.unicine.util.pagination.PageResponse;
+
+import org.springframework.data.domain.Pageable;
 
 import jakarta.validation.Valid;
 import jakarta.validation.constraints.NotNull;
@@ -32,4 +35,6 @@ public interface ClienteServicio {
     // 1️⃣ Funciones del Administrador
 
     List<ClienteResponse> listar();
+
+    PageResponse<ClienteResponse> listarPaginado(Pageable pageable);
 }

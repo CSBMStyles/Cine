@@ -1,6 +1,7 @@
 package com.unicine.api.controller;
 
 import java.util.List;
+import java.util.Set;
 
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
@@ -21,7 +22,8 @@ import com.unicine.service.showing.HorarioServicio;
 import com.unicine.service.theater.SalaServicio;
 import com.unicine.transfer.dto.request.HorarioRequest;
 import com.unicine.transfer.dto.response.HorarioResponse;
-import com.unicine.util.pagination.PaginadoManual;
+import com.unicine.util.pagination.PageResponse;
+import com.unicine.util.pagination.PageableFactory;
 
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.tags.Tag;
@@ -38,6 +40,9 @@ import jakarta.validation.constraints.Positive;
 @Validated
 @Tag(name = "Horarios", description = "Programación de horarios por sala")
 public class HorarioController {
+
+    private static final Set<String> CAMPOS_ORDENABLES =
+            Set.of("codigo", "fechaInicio", "fechaFin");
 
     private final HorarioServicio horarioServicio;
     private final SalaServicio salaServicio;
@@ -120,14 +125,16 @@ public class HorarioController {
     }
 
     @GetMapping
-    @Operation(summary = "Listar horarios", description = "Lectura pública. ?page=&size=")
-    public ResponseEntity<List<HorarioResponse>> listar(
+    @Operation(summary = "Listar horarios",
+            description = "Lectura pública. "
+                    + "?page=0&size=10&sort=codigo|fechaInicio|fechaFin&direction=asc|desc")
+    public ResponseEntity<PageResponse<HorarioResponse>> listar(
             @RequestParam(required = false) Integer page,
-            @RequestParam(required = false) Integer size) {
-        if (page != null || size != null) {
-            return ResponseEntity.ok(PaginadoManual.paginar(horarioServicio.listar(), page, size));
-        }
-        return ResponseEntity.ok(horarioServicio.listar());
+            @RequestParam(required = false) Integer size,
+            @RequestParam(required = false) String sort,
+            @RequestParam(required = false) String direction) {
+        var pageable = PageableFactory.of(page, size, sort, direction, CAMPOS_ORDENABLES, "codigo");
+        return ResponseEntity.ok(horarioServicio.listarPaginado(pageable));
     }
 
     // !SECTION

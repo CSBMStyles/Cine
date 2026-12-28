@@ -2,13 +2,14 @@ package com.unicine.repository.movie;
 
 import java.util.List;
 
+import org.springframework.data.jpa.repository.JpaSpecificationExecutor;
 import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.stereotype.Repository;
 
 import com.unicine.entity.movie.Comentario;
 
 @Repository
-public interface ComentarioRepo extends JpaRepository<Comentario, Integer> {
+public interface ComentarioRepo extends JpaRepository<Comentario, Integer>, JpaSpecificationExecutor<Comentario> {
 
     // Note: En la creacion del repositorio se extiende de jpa repository, se le pasa la entidad y el tipo de dato de la llave primaria
 

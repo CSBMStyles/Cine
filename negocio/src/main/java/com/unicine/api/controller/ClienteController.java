@@ -1,9 +1,8 @@
 package com.unicine.api.controller;
 
-import java.time.LocalDateTime;
-import java.util.Comparator;
-import java.util.List;
+import java.util.Set;
 
+import org.springframework.data.domain.Sort;
 import org.springframework.http.ResponseEntity;
 import org.springframework.security.core.annotation.AuthenticationPrincipal;
 import org.springframework.validation.annotation.Validated;
@@ -20,9 +19,11 @@ import com.unicine.security.UsuarioPrincipal;
 import com.unicine.service.purchase.CompraServicio;
 import com.unicine.service.user.ClienteServicio;
 import com.unicine.transfer.dto.request.ClienteRequest;
+import com.unicine.transfer.dto.request.CompraFiltro;
 import com.unicine.transfer.dto.response.ClienteResponse;
 import com.unicine.transfer.dto.response.CompraResponse;
-import com.unicine.util.pagination.PaginadoManual;
+import com.unicine.util.pagination.PageResponse;
+import com.unicine.util.pagination.PageableFactory;
 
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.tags.Tag;
@@ -38,6 +39,11 @@ import jakarta.validation.constraints.Positive;
 @Validated
 @Tag(name = "Clientes", description = "Perfil y administración de clientes")
 public class ClienteController {
+
+    private static final Set<String> CAMPOS_ORDENABLES_CLIENTE =
+            Set.of("cedula", "nombre", "apellido", "correo", "estado");
+    private static final Set<String> CAMPOS_ORDENABLES_COMPRA =
+            Set.of("codigo", "fechaCompra", "valorTotal", "estado");
 
     private final ClienteServicio clienteServicio;
     private final CompraServicio compraServicio;
@@ -109,49 +115,46 @@ public class ClienteController {
 
     @GetMapping("/me/compras")
     @Operation(summary = "Historial de mis compras",
-            description = "Alias de GET /api/compras?cliente=me. ?page=&size=&direction=asc|desc. "
-                    + "Orden fechaCompra DESC. Vacío → 200 [].")
-    public ResponseEntity<List<CompraResponse>> misCompras(
+            description = "Alias de GET /api/compras?cliente=me. "
+                    + "?page=0&size=10&sort=codigo|fechaCompra|valorTotal|estado&direction=asc|desc. "
+                    + "Orden fechaCompra DESC. Vacío → página vacía.")
+    public ResponseEntity<PageResponse<CompraResponse>> misCompras(
             @AuthenticationPrincipal UsuarioPrincipal principal,
             @RequestParam(required = false) Integer page,
             @RequestParam(required = false) Integer size,
-            @RequestParam(required = false) String direction) throws Exception {
+            @RequestParam(required = false) String sort,
+            @RequestParam(required = false) String direction) {
         if (principal == null) {
             return ResponseEntity.status(401).build();
         }
-        try {
-            List<CompraResponse> mias = compraServicio.obtenerComprasCliente(principal.getCedula()).stream()
-                    .sorted(ordenHistorial(direction))
-                    .toList();
-            return ResponseEntity.ok(PaginadoManual.paginar(mias, page, size));
-        } catch (com.unicine.exception.ResourceNotFoundException e) {
-            return ResponseEntity.ok(List.of());
-        }
+        var pageable = PageableFactory.of(page, size, sort, direction,
+                CAMPOS_ORDENABLES_COMPRA, "fechaCompra", Sort.Direction.DESC);
+        return ResponseEntity.ok(compraServicio.listarPaginado(
+                new CompraFiltro(principal.getCedula()), pageable));
     }
 
     // !SECTION
     // SECTION: 1️⃣ Funciones del Administrador
 
     @GetMapping
-    @Operation(summary = "Listar clientes", description = "Solo rol ADMINISTRADOR. 401 sin auth, 403 sin rol.")
-    public ResponseEntity<List<ClienteResponse>> listar(
-            @AuthenticationPrincipal UsuarioPrincipal principal) {
+    @Operation(summary = "Listar clientes",
+            description = "Solo rol ADMINISTRADOR. 401 sin auth, 403 sin rol. "
+                    + "Paginación: ?page=0&size=10&sort=cedula|nombre|apellido|correo|estado&direction=asc|desc.")
+    public ResponseEntity<PageResponse<ClienteResponse>> listar(
+            @AuthenticationPrincipal UsuarioPrincipal principal,
+            @RequestParam(required = false) Integer page,
+            @RequestParam(required = false) Integer size,
+            @RequestParam(required = false) String sort,
+            @RequestParam(required = false) String direction) {
         if (principal == null) {
             return ResponseEntity.status(401).build();
         }
         if (!principal.esAdministrador()) {
             return ResponseEntity.status(403).build();
         }
-        return ResponseEntity.ok(clienteServicio.listar());
-    }
-
-    // !SECTION
-
-    private Comparator<CompraResponse> ordenHistorial(String direction) {
-        Comparator<CompraResponse> porFecha = Comparator.comparing(
-                CompraResponse::getFechaCompra, Comparator.nullsLast(LocalDateTime::compareTo))
-                .thenComparing(CompraResponse::getCodigo, Comparator.nullsLast(Integer::compareTo));
-        return "asc".equalsIgnoreCase(direction) ? porFecha : porFecha.reversed();
+        var pageable = PageableFactory.of(page, size, sort, direction,
+                CAMPOS_ORDENABLES_CLIENTE, "cedula");
+        return ResponseEntity.ok(clienteServicio.listarPaginado(pageable));
     }
 
     // !SECTION

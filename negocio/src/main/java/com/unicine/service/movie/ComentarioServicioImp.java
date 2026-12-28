@@ -4,8 +4,12 @@ import java.time.LocalDateTime;
 import java.util.List;
 import java.util.Optional;
 
+import org.springframework.data.domain.Page;
 import org.springframework.data.domain.PageRequest;
+import org.springframework.data.domain.Pageable;
+import org.springframework.data.jpa.domain.Specification;
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
 import org.springframework.validation.annotation.Validated;
 
 import com.unicine.entity.movie.Comentario;
@@ -14,12 +18,15 @@ import com.unicine.entity.user.Cliente;
 import com.unicine.exception.BusinessRuleException;
 import com.unicine.exception.ResourceNotFoundException;
 import com.unicine.repository.movie.ComentarioRepo;
+import com.unicine.repository.movie.ComentarioSpecifications;
 import com.unicine.repository.movie.PeliculaRepo;
 import com.unicine.repository.purchase.EntradaRepo;
 import com.unicine.repository.user.ClienteRepo;
+import com.unicine.transfer.dto.request.ComentarioFiltro;
 import com.unicine.transfer.dto.request.ComentarioRequest;
 import com.unicine.transfer.dto.response.ComentarioResponse;
 import com.unicine.transfer.mapper.ComentarioMapper;
+import com.unicine.util.pagination.PageResponse;
 import com.unicine.util.validation.catalog.domain.MovieErrorCatalog;
 import com.unicine.util.validation.catalog.domain.PurchaseErrorCatalog;
 import com.unicine.util.validation.catalog.domain.UserErrorCatalog;
@@ -152,6 +159,18 @@ public class ComentarioServicioImp implements ComentarioServicio {
     @Override
     public List<ComentarioResponse> listarPaginado() {
         return comentarioMapper.toResponseList(comentarioRepo.findAll(PageRequest.of(0, 10)).toList());
+    }
+
+    @Override
+    @Transactional(readOnly = true)
+    public PageResponse<ComentarioResponse> listarPaginado(ComentarioFiltro filtro, Pageable pageable) {
+
+        Specification<Comentario> especificacion = Specification.allOf(
+                ComentarioSpecifications.pelicula(filtro.pelicula()),
+                ComentarioSpecifications.cliente(filtro.cliente()));
+
+        Page<Comentario> pagina = comentarioRepo.findAll(especificacion, pageable);
+        return PageResponse.from(pagina.map(comentarioMapper::toResponse));
     }
 
     // !SECTION

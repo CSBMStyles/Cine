@@ -4,9 +4,12 @@ import java.util.Arrays;
 import java.util.List;
 import java.util.Optional;
 
+import org.springframework.data.domain.Page;
 import org.springframework.data.domain.PageRequest;
+import org.springframework.data.domain.Pageable;
 import org.springframework.data.domain.Sort;
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
 import org.springframework.validation.annotation.Validated;
 
 import com.unicine.entity.theater.DistribucionSilla;
@@ -14,6 +17,7 @@ import com.unicine.repository.theater.DistribucionSillaRepo;
 import com.unicine.transfer.dto.request.DistribucionSillaRequest;
 import com.unicine.transfer.dto.response.DistribucionSillaResponse;
 import com.unicine.transfer.mapper.DistribucionSillaMapper;
+import com.unicine.util.pagination.PageResponse;
 
 import jakarta.validation.Valid;
 import com.google.gson.Gson;
@@ -116,6 +120,14 @@ public class DistribucionSillaServicioImp implements DistribucionSillaServicio {
     public List<DistribucionSillaResponse> listarPaginado() { 
 
         return distribucionMapper.toResponseList(distribucionRepo.findAll(PageRequest.of(0, 10)).toList());
+    }
+
+    @Override
+    @Transactional(readOnly = true)
+    public PageResponse<DistribucionSillaResponse> listarPaginado(Pageable pageable) {
+
+        Page<DistribucionSilla> pagina = distribucionRepo.findAll(pageable);
+        return PageResponse.from(pagina.map(distribucionMapper::toResponse));
     }
 
     @Override
