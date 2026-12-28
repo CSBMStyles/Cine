@@ -27,6 +27,7 @@ import com.unicine.security.UsuarioPrincipal;
 import com.unicine.service.theater.DistribucionSillaServicio;
 import com.unicine.transfer.dto.response.DistribucionSillaResponse;
 import com.unicine.util.config.SecurityConfig;
+import com.unicine.util.pagination.PageResponse;
 
 /**
  * Tests slice para DistribucionSillaController — todo autenticado.
@@ -58,23 +59,27 @@ class DistribucionSillaControllerTest {
 
     @Test
     void listarPublico200() throws Exception {
-        when(distribucionServicio.listar()).thenReturn(List.of());
+        when(distribucionServicio.listarPaginado(any())).thenReturn(
+                new PageResponse<>(List.of(), 0, 10, 0, 0, true, true, List.of()));
 
         MvcResult result = mockMvc.perform(get("/api/distribuciones-silla"))
                 .andExpect(status().isOk())
+                .andExpect(jsonPath("$.content.length()").value(0))
                 .andReturn();
         sout("listarPublico200", result);
     }
 
     @Test
     void listarConAuth200() throws Exception {
-        when(distribucionServicio.listar()).thenReturn(List.of(
-                DistribucionSillaResponse.builder().codigo(1).filas(8).columnas(12).build()));
+        when(distribucionServicio.listarPaginado(any())).thenReturn(
+                new PageResponse<>(List.of(
+                        DistribucionSillaResponse.builder().codigo(1).filas(8).columnas(12).build()),
+                        0, 10, 1, 1, true, true, List.of()));
 
         MvcResult result = mockMvc.perform(get("/api/distribuciones-silla")
                         .with(user(principalCliente())))
                 .andExpect(status().isOk())
-                .andExpect(jsonPath("$[0].codigo").value(1))
+                .andExpect(jsonPath("$.content[0].codigo").value(1))
                 .andReturn();
         sout("listar200", result);
     }

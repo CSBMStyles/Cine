@@ -33,6 +33,7 @@ import com.unicine.transfer.dto.response.HorarioResponse;
 import com.unicine.transfer.dto.response.SalaResponse;
 import com.unicine.transfer.dto.response.TeatroResponse;
 import com.unicine.util.config.SecurityConfig;
+import com.unicine.util.pagination.PageResponse;
 import com.unicine.util.validation.catalog.domain.ShowingErrorCatalog;
 
 /**
@@ -78,12 +79,14 @@ class HorarioControllerTest {
 
     @Test
     void listarPublico200() throws Exception {
-        when(horarioServicio.listar()).thenReturn(List.of(
-                HorarioResponse.builder().codigo(1).build()));
+        when(horarioServicio.listarPaginado(any())).thenReturn(
+                new PageResponse<>(List.of(HorarioResponse.builder().codigo(1).build()),
+                        0, 10, 1, 1, true, true, List.of()));
 
         MvcResult result = mockMvc.perform(get("/api/horarios"))
                 .andExpect(status().isOk())
-                .andExpect(jsonPath("$[0].codigo").value(1))
+                .andExpect(jsonPath("$.content[0].codigo").value(1))
+                .andExpect(jsonPath("$.totalElements").value(1))
                 .andReturn();
         sout("listarPublico200", result);
     }

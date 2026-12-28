@@ -1,6 +1,7 @@
 package com.unicine.test.api.controller;
 
 import static org.mockito.ArgumentMatchers.any;
+import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
 import static org.springframework.security.test.web.servlet.request.SecurityMockMvcRequestPostProcessors.csrf;
 import static org.springframework.security.test.web.servlet.request.SecurityMockMvcRequestPostProcessors.user;
@@ -10,13 +11,17 @@ import static org.springframework.test.web.servlet.request.MockMvcRequestBuilder
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
+import java.time.LocalDate;
 import java.util.List;
 import java.util.Optional;
 
 import org.junit.jupiter.api.Test;
+import org.mockito.ArgumentCaptor;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.autoconfigure.web.servlet.WebMvcTest;
 import org.springframework.context.annotation.Import;
+import org.springframework.data.domain.Pageable;
+import org.springframework.data.domain.Sort;
 import org.springframework.http.MediaType;
 import org.springframework.test.context.bean.override.mockito.MockitoBean;
 import org.springframework.test.web.servlet.MockMvc;
@@ -28,6 +33,7 @@ import com.unicine.security.UsuarioPrincipal;
 import com.unicine.service.purchase.EntradaServicio;
 import com.unicine.service.showing.FuncionServicio;
 import com.unicine.service.theater.SalaServicio;
+import com.unicine.transfer.dto.request.FuncionFiltro;
 import com.unicine.transfer.dto.response.CiudadResponse;
 import com.unicine.transfer.dto.response.DetalleSillaResponse;
 import com.unicine.transfer.dto.response.FuncionResponse;
@@ -36,6 +42,7 @@ import com.unicine.transfer.dto.response.PeliculaResponse;
 import com.unicine.transfer.dto.response.SalaResponse;
 import com.unicine.transfer.dto.response.TeatroResponse;
 import com.unicine.util.config.SecurityConfig;
+import com.unicine.util.pagination.PageResponse;
 
 /**
  * Tests slice para FuncionController — cartelera publica + sillas.
@@ -128,14 +135,20 @@ class FuncionControllerTest {
         sout("registrarFuncionCliente403", result);
     }
 
+    private PageResponse<FuncionResponse> pagina(FuncionResponse... items) {
+        return new PageResponse<>(List.of(items), 0, 10, items.length,
+                items.length == 0 ? 0 : 1, true, true, List.of());
+    }
+
     @Test
     void listarFuncionesPublico200() throws Exception {
-        when(funcionServicio.listar()).thenReturn(List.of(
-                FuncionResponse.builder().codigo(1).precio(15000.0).build()));
+        when(funcionServicio.listarPaginado(any(), any())).thenReturn(
+                pagina(FuncionResponse.builder().codigo(1).precio(15000.0).build()));
 
         MvcResult result = mockMvc.perform(get("/api/funciones"))
                 .andExpect(status().isOk())
-                .andExpect(jsonPath("$[0].codigo").value(1))
+                .andExpect(jsonPath("$.content[0].codigo").value(1))
+                .andExpect(jsonPath("$.totalElements").value(1))
                 .andReturn();
 
         sout("listarFuncionesPublico200", result);
@@ -215,46 +228,60 @@ class FuncionControllerTest {
 
     @Test
     void filtrarPorCiudad200() throws Exception {
-        when(funcionServicio.listar()).thenReturn(List.of(
-                funcion(1, 100, 1, "2026-09-10T18:00:00"),
-                funcion(2, 100, 2, "2026-09-10T20:00:00")));
+        when(funcionServicio.listarPaginado(any(), any())).thenReturn(
+                pagina(funcion(1, 100, 1, "2026-09-10T18:00:00")));
 
         MvcResult result = mockMvc.perform(get("/api/funciones").param("ciudad", "1"))
                 .andExpect(status().isOk())
-                .andExpect(jsonPath("$.length()").value(1))
-                .andExpect(jsonPath("$[0].codigo").value(1))
+                .andExpect(jsonPath("$.content.length()").value(1))
+                .andExpect(jsonPath("$.content[0].codigo").value(1))
                 .andReturn();
+
+        ArgumentCaptor<FuncionFiltro> captor = ArgumentCaptor.forClass(FuncionFiltro.class);
+        verify(funcionServicio).listarPaginado(captor.capture(), any());
+        org.junit.jupiter.api.Assertions.assertEquals(1, captor.getValue().ciudad());
 
         sout("filtrarPorCiudad200", result);
     }
 
     @Test
     void filtrarPorFecha200() throws Exception {
-        when(funcionServicio.listar()).thenReturn(List.of(
-                funcion(1, 100, 1, "2026-09-10T18:00:00"),
-                funcion(2, 100, 1, "2026-09-11T18:00:00")));
+        when(funcionServicio.listarPaginado(any(), any())).thenReturn(
+                pagina(funcion(2, 100, 1, "2026-09-11T18:00:00")));
 
         MvcResult result = mockMvc.perform(get("/api/funciones").param("fecha", "2026-09-11"))
                 .andExpect(status().isOk())
-                .andExpect(jsonPath("$.length()").value(1))
-                .andExpect(jsonPath("$[0].codigo").value(2))
+                .andExpect(jsonPath("$.content.length()").value(1))
+                .andExpect(jsonPath("$.content[0].codigo").value(2))
                 .andReturn();
+
+        ArgumentCaptor<FuncionFiltro> captor = ArgumentCaptor.forClass(FuncionFiltro.class);
+        verify(funcionServicio).listarPaginado(captor.capture(), any());
+        org.junit.jupiter.api.Assertions.assertEquals(LocalDate.parse("2026-09-11"), captor.getValue().fecha());
 
         sout("filtrarPorFecha200", result);
     }
 
     @Test
     void filtrosCombinadosVacios200() throws Exception {
-        when(funcionServicio.listar()).thenReturn(List.of(
-                funcion(1, 100, 1, "2026-09-10T18:00:00")));
+        when(funcionServicio.listarPaginado(any(), any())).thenReturn(
+                new PageResponse<>(List.of(), 0, 10, 0, 0, true, true, List.of()));
 
         MvcResult result = mockMvc.perform(get("/api/funciones")
                         .param("pelicula", "999")
                         .param("ciudad", "1")
                         .param("fecha", "2026-09-10"))
                 .andExpect(status().isOk())
-                .andExpect(jsonPath("$.length()").value(0))
+                .andExpect(jsonPath("$.content.length()").value(0))
+                .andExpect(jsonPath("$.totalElements").value(0))
                 .andReturn();
+
+        ArgumentCaptor<FuncionFiltro> captor = ArgumentCaptor.forClass(FuncionFiltro.class);
+        verify(funcionServicio).listarPaginado(captor.capture(), any());
+        FuncionFiltro filtro = captor.getValue();
+        org.junit.jupiter.api.Assertions.assertEquals(999, filtro.pelicula());
+        org.junit.jupiter.api.Assertions.assertEquals(1, filtro.ciudad());
+        org.junit.jupiter.api.Assertions.assertEquals(LocalDate.parse("2026-09-10"), filtro.fecha());
 
         sout("filtrosCombinadosVacios200", result);
     }
@@ -270,19 +297,54 @@ class FuncionControllerTest {
 
     @Test
     void ordenarDescendente200() throws Exception {
-        when(funcionServicio.listar()).thenReturn(List.of(
-                funcion(1, 100, 1, "2026-09-10T18:00:00"),
-                funcion(2, 100, 1, "2026-09-10T20:00:00")));
+        when(funcionServicio.listarPaginado(any(), any())).thenReturn(
+                pagina(funcion(2, 100, 1, "2026-09-10T20:00:00"),
+                        funcion(1, 100, 1, "2026-09-10T18:00:00")));
 
         MvcResult result = mockMvc.perform(get("/api/funciones")
                         .param("sort", "codigo")
                         .param("direction", "desc"))
                 .andExpect(status().isOk())
-                .andExpect(jsonPath("$[0].codigo").value(2))
-                .andExpect(jsonPath("$[1].codigo").value(1))
+                .andExpect(jsonPath("$.content[0].codigo").value(2))
+                .andExpect(jsonPath("$.content[1].codigo").value(1))
                 .andReturn();
 
+        ArgumentCaptor<Pageable> captor = ArgumentCaptor.forClass(Pageable.class);
+        verify(funcionServicio).listarPaginado(any(), captor.capture());
+        Sort.Order orden = captor.getValue().getSort().getOrderFor("codigo");
+        org.junit.jupiter.api.Assertions.assertEquals(Sort.Direction.DESC, orden.getDirection());
+
         sout("ordenarDescendente200", result);
+    }
+
+    @Test
+    void ordenarPorFechaAlias200() throws Exception {
+        when(funcionServicio.listarPaginado(any(), any())).thenReturn(
+                pagina(funcion(1, 100, 1, "2026-09-10T18:00:00")));
+
+        MvcResult result = mockMvc.perform(get("/api/funciones")
+                        .param("sort", "fecha")
+                        .param("direction", "asc"))
+                .andExpect(status().isOk())
+                .andReturn();
+
+        ArgumentCaptor<Pageable> captor = ArgumentCaptor.forClass(Pageable.class);
+        verify(funcionServicio).listarPaginado(any(), captor.capture());
+        Sort.Order orden = captor.getValue().getSort().getOrderFor("horario.fechaInicio");
+        org.junit.jupiter.api.Assertions.assertNotNull(orden);
+        org.junit.jupiter.api.Assertions.assertEquals(Sort.Direction.ASC, orden.getDirection());
+
+        sout("ordenarPorFechaAlias200", result);
+    }
+
+    @Test
+    void listarSortInvalido400() throws Exception {
+        MvcResult result = mockMvc.perform(get("/api/funciones").param("sort", "password"))
+                .andExpect(status().isBadRequest())
+                .andExpect(jsonPath("$.details[0].field").value("sort"))
+                .andReturn();
+
+        sout("listarSortInvalido400", result);
     }
 
     // !SECTION

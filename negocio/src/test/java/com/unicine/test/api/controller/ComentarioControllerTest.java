@@ -29,6 +29,7 @@ import com.unicine.service.movie.ComentarioServicio;
 import com.unicine.transfer.dto.response.ClienteResponse;
 import com.unicine.transfer.dto.response.ComentarioResponse;
 import com.unicine.util.config.SecurityConfig;
+import com.unicine.util.pagination.PageResponse;
 
 /**
  * Tests slice para ComentarioController — lectura publica, escritura propia o ADMIN.
@@ -73,23 +74,34 @@ class ComentarioControllerTest {
 
     @Test
     void listarPublico200() throws Exception {
-        when(comentarioServicio.listar()).thenReturn(List.of(comentario(1, 1009000011)));
+        when(comentarioServicio.listarPaginado(any(), any())).thenReturn(
+                new PageResponse<>(List.of(comentario(1, 1009000011)),
+                        0, 10, 1, 1, true, true, List.of()));
 
         MvcResult result = mockMvc.perform(get("/api/comentarios"))
                 .andExpect(status().isOk())
-                .andExpect(jsonPath("$[0].codigo").value(1))
+                .andExpect(jsonPath("$.content[0].codigo").value(1))
+                .andExpect(jsonPath("$.totalElements").value(1))
                 .andReturn();
         sout("listarPublico200", result);
     }
 
     @Test
     void filtrarPorPelicula200() throws Exception {
-        when(comentarioServicio.listarPorPelicula(4)).thenReturn(List.of(comentario(1, 1009000011)));
+        when(comentarioServicio.listarPaginado(any(), any())).thenReturn(
+                new PageResponse<>(List.of(comentario(1, 1009000011)),
+                        0, 10, 1, 1, true, true, List.of()));
 
         MvcResult result = mockMvc.perform(get("/api/comentarios").param("pelicula", "4"))
                 .andExpect(status().isOk())
-                .andExpect(jsonPath("$[0].codigo").value(1))
+                .andExpect(jsonPath("$.content[0].codigo").value(1))
                 .andReturn();
+
+        org.mockito.ArgumentCaptor<com.unicine.transfer.dto.request.ComentarioFiltro> captor =
+                org.mockito.ArgumentCaptor.forClass(
+                        com.unicine.transfer.dto.request.ComentarioFiltro.class);
+        org.mockito.Mockito.verify(comentarioServicio).listarPaginado(captor.capture(), any());
+        org.junit.jupiter.api.Assertions.assertEquals(4, captor.getValue().pelicula());
         sout("filtrarPorPelicula200", result);
     }
 

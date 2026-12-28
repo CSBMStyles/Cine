@@ -14,9 +14,12 @@ import java.util.List;
 import java.util.Optional;
 
 import org.junit.jupiter.api.Test;
+import org.mockito.ArgumentCaptor;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.autoconfigure.web.servlet.WebMvcTest;
 import org.springframework.context.annotation.Import;
+import org.springframework.data.domain.Pageable;
+import org.springframework.data.domain.Sort;
 import org.springframework.http.MediaType;
 import org.springframework.security.core.authority.SimpleGrantedAuthority;
 import org.springframework.test.context.bean.override.mockito.MockitoBean;
@@ -25,14 +28,15 @@ import org.springframework.test.web.servlet.MvcResult;
 
 import com.unicine.api.controller.ClienteController;
 import com.unicine.enums.user.TipoUsuario;
-import com.unicine.exception.ResourceNotFoundException;
 import com.unicine.security.UsuarioPrincipal;
 import com.unicine.service.purchase.CompraServicio;
 import com.unicine.service.user.ClienteServicio;
 import com.unicine.transfer.dto.response.ClienteResponse;
 import com.unicine.transfer.dto.response.CompraResponse;
 import com.unicine.util.config.SecurityConfig;
-import com.unicine.util.validation.catalog.domain.PurchaseErrorCatalog;
+import com.unicine.util.pagination.PageResponse;
+
+import static org.mockito.Mockito.verify;
 
 /**
  * Tests slice para ClienteController — perfil /me y ownership.
@@ -116,15 +120,22 @@ class ClienteControllerTest {
         sout("listarComoCliente403", result);
     }
 
+    private PageResponse<CompraResponse> pagina(CompraResponse... items) {
+        return new PageResponse<>(List.of(items), 0, 10, items.length,
+                items.length == 0 ? 0 : 1, true, true, List.of());
+    }
+
     @Test
     void listarComoAdmin200() throws Exception {
         ClienteResponse mock = ClienteResponse.builder().cedula(1009000011).nombre("Pepe").correo("pepe@test.com").estado(true).build();
-        when(clienteServicio.listar()).thenReturn(List.of(mock));
+        when(clienteServicio.listarPaginado(any())).thenReturn(
+                new PageResponse<>(List.of(mock), 0, 10, 1, 1, true, true, List.of()));
 
         MvcResult result = mockMvc.perform(get("/api/clientes")
                         .with(user(principalAdmin(2001))))
                 .andExpect(status().isOk())
-                .andExpect(jsonPath("$[0].cedula").value(1009000011))
+                .andExpect(jsonPath("$.content[0].cedula").value(1009000011))
+                .andExpect(jsonPath("$.totalElements").value(1))
                 .andReturn();
         sout("listarComoAdmin200", result);
     }
@@ -163,26 +174,26 @@ class ClienteControllerTest {
     @Test
     void misComprasConAuth200() throws Exception {
         CompraResponse mock = CompraResponse.builder().codigo(1).valorTotal(35000.0).build();
-        when(compraServicio.obtenerComprasCliente(1009000011)).thenReturn(List.of(mock));
+        when(compraServicio.listarPaginado(any(), any())).thenReturn(pagina(mock));
 
         MvcResult result = mockMvc.perform(get("/api/clientes/me/compras")
                         .with(user(principalCliente(1009000011))))
                 .andExpect(status().isOk())
-                .andExpect(jsonPath("$[0].codigo").value(1))
+                .andExpect(jsonPath("$.content[0].codigo").value(1))
                 .andReturn();
         sout("misCompras200", result);
     }
 
     @Test
     void misComprasVacias200() throws Exception {
-        when(compraServicio.obtenerComprasCliente(1009000011))
-                .thenThrow(new ResourceNotFoundException(
-                        PurchaseErrorCatalog.DOMAIN_PURCHASE_ENTITY_PURCHASE_NOT_FOUND));
+        when(compraServicio.listarPaginado(any(), any()))
+                .thenReturn(new PageResponse<>(List.of(), 0, 10, 0, 0, true, true, List.of()));
 
         MvcResult result = mockMvc.perform(get("/api/clientes/me/compras")
                         .with(user(principalCliente(1009000011))))
                 .andExpect(status().isOk())
-                .andExpect(jsonPath("$.length()").value(0))
+                .andExpect(jsonPath("$.content.length()").value(0))
+                .andExpect(jsonPath("$.totalElements").value(0))
                 .andReturn();
         sout("misComprasVacias200", result);
     }
@@ -197,20 +208,25 @@ class ClienteControllerTest {
 
     @Test
     void misComprasOrdenadasDescPorDefecto200() throws Exception {
-        CompraResponse vieja = CompraResponse.builder()
-                .codigo(1).fechaCompra(java.time.LocalDateTime.parse("2026-01-01T10:00:00")).build();
         CompraResponse nueva = CompraResponse.builder()
                 .codigo(2).fechaCompra(java.time.LocalDateTime.parse("2026-06-01T10:00:00")).build();
-        when(compraServicio.obtenerComprasCliente(1009000011)).thenReturn(List.of(vieja, nueva));
+        PageResponse<CompraResponse> pagina = new PageResponse<>(List.of(nueva), 0, 1, 2, 2,
+                true, false, List.of(new PageResponse.SortOrder("fechaCompra", "desc")));
+        when(compraServicio.listarPaginado(any(), any())).thenReturn(pagina);
 
         MvcResult result = mockMvc.perform(get("/api/clientes/me/compras")
                         .param("page", "0")
                         .param("size", "1")
                         .with(user(principalCliente(1009000011))))
                 .andExpect(status().isOk())
-                .andExpect(jsonPath("$.length()").value(1))
-                .andExpect(jsonPath("$[0].codigo").value(2))
+                .andExpect(jsonPath("$.content.length()").value(1))
+                .andExpect(jsonPath("$.content[0].codigo").value(2))
                 .andReturn();
+
+        ArgumentCaptor<Pageable> captor = ArgumentCaptor.forClass(Pageable.class);
+        verify(compraServicio).listarPaginado(any(), captor.capture());
+        org.junit.jupiter.api.Assertions.assertEquals(Sort.Direction.DESC,
+                captor.getValue().getSort().getOrderFor("fechaCompra").getDirection());
         sout("misComprasOrdenadas200", result);
     }
 }
