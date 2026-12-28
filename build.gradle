@@ -2,6 +2,7 @@ plugins {
     id 'org.springframework.boot' version '3.5.15'
     id 'io.spring.dependency-management' version '1.1.7'
     id 'java'
+    id 'org.owasp.dependencycheck' version '13.1.0' apply false
 }
 
 configurations {
@@ -31,6 +32,19 @@ subprojects{
     apply plugin: 'org.springframework.boot'
     apply plugin: 'io.spring.dependency-management'
     apply plugin: 'java'
+    apply plugin: 'org.owasp.dependencycheck'
+
+    dependencyCheck {
+        failBuildOnCVSS = 7.0
+        formats = ['HTML', 'SARIF']
+        outputDirectory = rootProject.layout.buildDirectory.dir('reports/dependency-check').get().asFile
+        data.directory = "${gradle.gradleUserHomeDir}/dependency-check-data"
+        def nvdApiKey = System.getenv('NVD_API_KEY')
+        if (nvdApiKey) {
+            nvd.apiKey = nvdApiKey
+        }
+    }
+
     dependencies {
         implementation 'org.springframework.boot:spring-boot-starter-validation'
         compileOnly 'org.projectlombok:lombok'

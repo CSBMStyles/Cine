@@ -1,0 +1,8 @@
+# Dependencias, artefactos y material de skills de terceros.
+.agents/
+graphify-out/
+frontend/node_modules/
+frontend/dist/
+build/
+# Workflow existente de OpenCode con accion @latest; pendiente de fijar por SHA.
+.github/workflows/opencode.yml

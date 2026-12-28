@@ -1,0 +1,14 @@
+[extend]
+useDefault = true
+
+# Clave fija de prueba en JwtServicioTest; no es un secreto real.
+[[allowlists]]
+description = "Clave de prueba repetitiva en JwtServicioTest"
+condition = "AND"
+paths = [
+  '''negocio/src/test/java/com/unicine/test/security/JwtServicioTest\.java''',
+]
+regexTarget = "match"
+regexes = [
+  '''0123456789ABCDEF0123456789ABCDEF''',
+]
