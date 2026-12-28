@@ -9,7 +9,7 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.boot.test.autoconfigure.web.servlet.WebMvcTest;
+import org.springframework.boot.webmvc.test.autoconfigure.WebMvcTest;
 import org.springframework.context.annotation.Import;
 import org.springframework.http.MediaType;
 import org.springframework.security.crypto.password.PasswordEncoder;
@@ -87,7 +87,8 @@ class SecurityBaseTest {
     @Test
     @WithMockUser(username = "user", roles = "USER")
     void rutaAdminConUsuarioSinRolResponde403ConApiError() throws Exception {
-        mockMvc.perform(get("/security/admin"))
+        mockMvc.perform(get("/security/admin")
+                        .with(org.springframework.security.test.web.servlet.request.SecurityMockMvcRequestPostProcessors.user("user").roles("USER")))
                 .andExpect(status().isForbidden())
                 .andExpect(header().doesNotExist("Set-Cookie"))
                 .andExpect(jsonPath("$.status").value(403))
@@ -100,7 +101,8 @@ class SecurityBaseTest {
     @Test
     @WithMockUser(username = "admin", roles = "ADMIN")
     void rutaAdminConRolAdminResponde200() throws Exception {
-        mockMvc.perform(get("/security/admin"))
+        mockMvc.perform(get("/security/admin")
+                        .with(org.springframework.security.test.web.servlet.request.SecurityMockMvcRequestPostProcessors.user("admin").roles("ADMIN")))
                 .andExpect(status().isOk());
     }
 
