@@ -8,19 +8,17 @@
         y springdoc.swagger-ui.enabled=false en producción. Revisar/eliminar esta supresión en cuanto
         salga un swagger-ui actualizado o a más tardar el 2027-02-28.
     -->
-    <suppress until="2027-02-28Z">
+    <suppress until="2027-02-28">
         <notes><![CDATA[
-            DOMPurify embebido en swagger-ui 5.36.0; no explotable en el uso de UniCine y Swagger UI deshabilitado en producción.
+            DOMPurify 3.4.17 embebido en swagger-ui 5.36.0; no explotable en el uso de UniCine y Swagger UI deshabilitado en producción.
         ]]></notes>
-        <filePath regex="true">.*swagger-ui-5\.36\.0\.jar.*</filePath>
         <packageUrl regex="true">^pkg:javascript/DOMPurify@3\.4\.17$</packageUrl>
         <cve>CVE-2026-144292</cve>
     </suppress>
-    <suppress until="2027-02-28Z">
+    <suppress until="2027-02-28">
         <notes><![CDATA[
-            DOMPurify embebido en swagger-ui 5.36.0; Severity Media, mismo análisis que CVE-2026-144292.
+            DOMPurify 3.4.17 embebido en swagger-ui 5.36.0; severidad media, mismo análisis que CVE-2026-144292.
         ]]></notes>
-        <filePath regex="true">.*swagger-ui-5\.36\.0\.jar.*</filePath>
         <packageUrl regex="true">^pkg:javascript/DOMPurify@3\.4\.17$</packageUrl>
         <cve>CVE-2026-140391</cve>
     </suppress>
