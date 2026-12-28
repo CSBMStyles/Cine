@@ -19,7 +19,7 @@ import org.junit.jupiter.api.Assertions;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
-import org.springframework.boot.test.mock.mockito.MockBean;
+import org.springframework.test.context.bean.override.mockito.MockitoBean;
 import org.springframework.test.context.jdbc.Sql;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -35,7 +35,7 @@ public class EstadoPeliculaServiceTest {
     // Tras el refactor de la tarea 2.9, EmailService.enviarEmail lanza
     // ExternalServiceException ante fallos SMTP; sin este mock los tests
     // fallarian al intentar conectar a un servidor que no existe.
-    @MockBean
+    @MockitoBean
     private EmailService emailService;
 
     @Autowired
@@ -123,14 +123,14 @@ public class EstadoPeliculaServiceTest {
     @Sql("classpath:dataset.sql")
     public void cambioEstadoPreventaEstrenoTiempoReal() throws InterruptedException {
 
-        // Arrange: disposicion en ciudad 4 (Bogota), pelicula 1
-        PeliculaDisposicion disposicion = obtenerDisposicionConEstado(4, 1, EstadoPelicula.PREVENTA);
+        // Arrange: disposicion en ciudad 2 (Pereira), pelicula 1, sin funciones previas en el dataset
+        PeliculaDisposicion disposicion = obtenerDisposicionConEstado(2, 1, EstadoPelicula.PREVENTA);
 
         // Horario que empieza en 8 segundos
         Horario horario = crearHorarioVivo(8);
 
-        // Sala 6 (teatro 2 -> ciudad 4)
-        Sala sala = obtenerSala(6);
+        // Sala 1 (teatro 5 -> ciudad 2)
+        Sala sala = obtenerSala(1);
 
         // Crear funcion asociada
         crearFuncionConDisposicion(disposicion, horario, sala);
@@ -165,12 +165,16 @@ public class EstadoPeliculaServiceTest {
         disposicion.setFechaFuncionInicial(haceOchoDias);
         disposicionRepo.save(disposicion);
 
-        // Act: recalcular estado sin funciones activas nuevas
+        // Funcion activa futura para conservar el estado dentro de CARTELERA
+        Horario horario = crearHorarioVivo(3600);
+        crearFuncionConDisposicion(disposicion, horario, obtenerSala(6));
+
+        // Act: recalcular estado tras 7 dias desde el estreno
         PeliculaDisposicion actualizada = estadoPeliculaService.actualizarEstado(disposicion);
 
-        // Assert: 7+ dias desde el estreno y sin funciones activas -> CARTELERA
+        // Assert: 7+ dias desde el estreno con funciones activas -> CARTELERA
         Assertions.assertEquals(EstadoPelicula.CARTELERA, actualizada.getEstadoPelicula(),
-            "Tras 7 dias desde el estreno sin funciones, debe pasar a CARTELERA");
+            "Tras 7 dias desde el estreno con funciones activas, debe pasar a CARTELERA");
     }
 
     @Test

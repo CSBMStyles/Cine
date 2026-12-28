@@ -15,7 +15,7 @@ import java.util.Optional;
 
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.boot.test.autoconfigure.web.servlet.WebMvcTest;
+import org.springframework.boot.webmvc.test.autoconfigure.WebMvcTest;
 import org.springframework.context.annotation.Import;
 import org.springframework.http.MediaType;
 import org.springframework.security.test.context.support.WithMockUser;
@@ -121,7 +121,8 @@ class TeatroControllerTest {
     @WithMockUser
     void eliminarSinConfirmacionParam400() throws Exception {
         // sin ?confirmacion= → 400 HandlerMethodValidation → ApiError details
-        MvcResult result = mockMvc.perform(delete("/api/teatros/1").with(csrf()))
+        MvcResult result = mockMvc.perform(delete("/api/teatros/1").with(csrf())
+                        .with(user(principalAdmin())))
                 .andExpect(status().isBadRequest())
                 .andReturn();
 

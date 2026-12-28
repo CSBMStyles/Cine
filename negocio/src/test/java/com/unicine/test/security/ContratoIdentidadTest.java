@@ -4,7 +4,7 @@ import static org.assertj.core.api.Assertions.assertThat;
 
 import org.junit.jupiter.api.Test;
 
-import com.fasterxml.jackson.databind.ObjectMapper;
+import tools.jackson.databind.ObjectMapper;
 import com.unicine.entity.theater.Teatro;
 import com.unicine.entity.user.AdministradorTeatro;
 import com.unicine.entity.user.Cliente;

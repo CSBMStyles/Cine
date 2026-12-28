@@ -7,17 +7,15 @@ import com.unicine.exception.ResourceNotFoundException;
 import com.unicine.exception.ValidationException;
 import com.unicine.util.validation.catalog.domain.TheaterErrorCatalog;
 
-import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Component;
 
 @Component
-@RequiredArgsConstructor
 public class DistribucionSillaParser {
 
     private static final String CELDA_DISPONIBLE = "D";
     private static final String CELDA_OCUPADA = "O";
 
-    private final Gson gson;
+    private final Gson gson = new Gson();
 
     public String[][] parse(DistribucionSilla distribucionSilla) {
         if (distribucionSilla == null || distribucionSilla.getEsquema() == null) {

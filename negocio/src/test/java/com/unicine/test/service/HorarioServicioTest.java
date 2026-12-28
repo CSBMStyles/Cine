@@ -1,6 +1,7 @@
 package com.unicine.test.service;
 
 import java.time.LocalDateTime;
+import java.time.ZoneId;
 import java.util.List;
 
 import org.junit.jupiter.api.Assertions;
@@ -31,14 +32,19 @@ public class HorarioServicioTest {
     @Autowired
     private SalaRepo salaRepo;
 
+    private LocalDateTime fechaFutura(int hora, int minuto) {
+        return LocalDateTime.now(ZoneId.of("America/Bogota")).plusDays(30)
+                .withHour(hora).withMinute(minuto).withSecond(0).withNano(0);
+    }
+
     // 🟩
 
     @Test
     @Sql("classpath:dataset.sql")
     public void registrar() {
 
-        LocalDateTime fechaInicio = LocalDateTime.of(2026, 12, 30, 20, 00);
-        LocalDateTime fechaFin = LocalDateTime.of(2026, 12, 30, 22, 00);
+        LocalDateTime fechaInicio = fechaFutura(20, 0);
+        LocalDateTime fechaFin = fechaFutura(22, 0);
 
         HorarioRequest horarioRequest = HorarioRequest.builder()
                 .fechaInicio(fechaInicio)
@@ -81,8 +87,8 @@ public class HorarioServicioTest {
     @Sql("classpath:dataset.sql")
     public void actualizar() {
 
-        LocalDateTime fechaInicio = LocalDateTime.of(2026, 12, 24, 15, 00);
-        LocalDateTime fechaFin = LocalDateTime.of(2026, 12, 24, 16, 00);
+        LocalDateTime fechaInicio = fechaFutura(15, 0);
+        LocalDateTime fechaFin = fechaFutura(16, 0);
 
         HorarioResponse horario;
 
@@ -197,19 +203,28 @@ public class HorarioServicioTest {
 
     @ParameterizedTest
     @CsvSource({
-        // Caso 1: Intervalo completamente dentro del horario existente {17:00 - 18:00}
-        "'2026-12-22T17:30:00','2026-12-22T17:59:00'",
-        // Caso 2: La hora de inicio es anterior, pero el final se cruza {final en 17:30]
-        "'2026-12-22T16:30:00','2026-12-22T17:30:00'",
-        // Caso 3: La hora de inicio se cruza, pero el final es posterior {inicia a 17:30 y final posterior a 18:00}
-        "'2026-12-22T17:30:00','2026-12-22T18:30:00'"
+        // Caso 1: Intervalo completamente dentro del horario existente {03:00 - 04:00}
+        "30, 59",
+        // Caso 2: La hora de inicio es anterior, pero el final se cruza {final en 03:30}
+        "-30, 30",
+        // Caso 3: La hora de inicio se cruza, pero el final es posterior {inicia a 03:30 y final posterior a 04:00}
+        "30, 90"
     })
     @Sql("classpath:dataset.sql")
-    public void registrarSolapado(String inicioStr, String finStr) {
-    
-        // Se parsean las cadenas recibidas a LocalDateTime
-        LocalDateTime fechaInicio = LocalDateTime.parse(inicioStr);
-        LocalDateTime fechaFin = LocalDateTime.parse(finStr);
+    public void registrarSolapado(int inicioMinutos, int finMinutos) throws Exception {
+
+        LocalDateTime fechaBase = fechaFutura(3, 0);
+
+        // Mueve el horario 5 (funcion 5, sala 2) a una fecha futura para probar el solape
+        HorarioResponse horarioExistente = horarioServicio.obtener(5).orElse(null);
+        horarioServicio.actualizar(HorarioRequest.builder()
+                .codigo(horarioExistente.getCodigo())
+                .fechaInicio(fechaBase)
+                .fechaFin(fechaBase.plusHours(1))
+                .build());
+
+        LocalDateTime fechaInicio = fechaBase.plusMinutes(inicioMinutos);
+        LocalDateTime fechaFin = fechaBase.plusMinutes(finMinutos);
 
         // Se crea el objeto Horario con los tiempos parametrizados
         HorarioRequest horarioRequest = HorarioRequest.builder()

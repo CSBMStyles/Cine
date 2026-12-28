@@ -1,13 +1,14 @@
 package com.unicine.test.repository;
 
+import java.time.LocalDateTime;
 import java.util.List;
 import java.util.Optional;
 
 import org.junit.jupiter.api.Assertions;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.boot.test.autoconfigure.jdbc.AutoConfigureTestDatabase;
-import org.springframework.boot.test.autoconfigure.orm.jpa.DataJpaTest;
+import org.springframework.boot.jdbc.test.autoconfigure.AutoConfigureTestDatabase;
+import org.springframework.boot.data.jpa.test.autoconfigure.DataJpaTest;
 import org.springframework.data.domain.PageRequest;
 import org.springframework.data.domain.Sort;
 import org.springframework.test.context.jdbc.Sql;
@@ -74,7 +75,7 @@ public class CompraTest {
         // SECTION: Se construye la compra
         Compra compra = new Compra(true, pago, cuponClienteSave, cliente, funcion);
 
-        compra.setFechaPelicula(funcion.getHorario().getFechaInicio());
+        compra.setFechaPelicula(LocalDateTime.now().plusDays(1));
         compra.setValorTotal(20000.0);
 
         Compra guardado = compraRepo.save(compra);
