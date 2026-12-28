@@ -286,11 +286,12 @@ public class FuncionTest {
     @Sql("classpath:dataset.sql")
     public void listarFuncionesTeatroFecha() {
 
-        LocalDate fechaRecibida = LocalDate.of(2026, 12, 15);
+        LocalDate fechaRecibida = LocalDate.of(2026, 12, 14);
 
-        LocalDateTime fechaFin = fechaRecibida.atStartOfDay().plusDays(1);
+        LocalDateTime fechaInicio = fechaRecibida.atStartOfDay();
+        LocalDateTime fechaFin = fechaInicio.plusDays(1);
 
-        List<Funcion> funciones = funcionRepo.listarFuncionesTeatroFecha(2, LocalDateTime.now(ZoneId.of("America/Bogota")), fechaFin);
+        List<Funcion> funciones = funcionRepo.listarFuncionesTeatroFecha(2, fechaInicio, fechaFin);
 
         Assertions.assertEquals(1, funciones.size());
 

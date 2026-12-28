@@ -1,5 +1,6 @@
 package com.unicine.test.repository;
 
+import java.time.LocalDateTime;
 import java.util.List;
 import java.util.Optional;
 
@@ -74,7 +75,7 @@ public class CompraTest {
         // SECTION: Se construye la compra
         Compra compra = new Compra(true, pago, cuponClienteSave, cliente, funcion);
 
-        compra.setFechaPelicula(funcion.getHorario().getFechaInicio());
+        compra.setFechaPelicula(LocalDateTime.now().plusDays(1));
         compra.setValorTotal(20000.0);
 
         Compra guardado = compraRepo.save(compra);
