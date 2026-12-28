@@ -228,6 +228,7 @@ Antes de desplegar en un VPS:
 
 - Migraciones versionadas (Flyway/Liquibase) y `ddl-auto=none`.
 - Reverse proxy con TLS (Caddy/Nginx).
+- Escaneo automático de seguridad en CI (`./scripts/security-scan.sh`, ver `docs/security/README.md`).
 - Backups programados fuera del servidor.
 - Secretos en variables de entorno o gestor de secretos.
 - MySQL sin puerto público.
@@ -243,4 +244,5 @@ Guía completa: **Despliegue con Docker (8.x)** en Notion.
 - Guía de despliegue: [Despliegue con Docker (8.x)](https://app.notion.com/p/427fe4bf7d90819090c0cb4b44796634).
 - Convenciones de código: `SPEC.md`.
 - Reglas para agentes: `AGENTS.md`.
+- Seguridad automatizada: `docs/security/README.md`.
 - Grafo de dependencias: `graphify-out/GRAPH_REPORT.md`.
