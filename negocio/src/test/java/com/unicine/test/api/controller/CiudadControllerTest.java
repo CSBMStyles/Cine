@@ -16,7 +16,7 @@ import java.util.Optional;
 
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.boot.test.autoconfigure.web.servlet.WebMvcTest;
+import org.springframework.boot.webmvc.test.autoconfigure.WebMvcTest;
 import org.springframework.context.annotation.Import;
 import org.springframework.http.MediaType;
 import org.springframework.security.test.context.support.WithMockUser;
@@ -24,7 +24,6 @@ import org.springframework.test.context.bean.override.mockito.MockitoBean;
 import org.springframework.test.web.servlet.MockMvc;
 import org.springframework.test.web.servlet.MvcResult;
 
-import com.fasterxml.jackson.databind.ObjectMapper;
 import com.unicine.api.controller.CiudadController;
 import com.unicine.enums.user.TipoUsuario;
 import com.unicine.security.UsuarioPrincipal;
@@ -45,9 +44,6 @@ class CiudadControllerTest {
 
     @MockitoBean
     private CiudadServicio ciudadServicio;
-
-    @Autowired
-    private ObjectMapper objectMapper;
 
     // SECTION: Utilidad sout
 
@@ -105,6 +101,7 @@ class CiudadControllerTest {
     void registrarCiudadNombreInvalido400ConDetails() throws Exception {
         MvcResult result = mockMvc.perform(post("/api/ciudades")
                         .with(csrf())
+                        .with(user(principalAdmin()))
                         .contentType(MediaType.APPLICATION_JSON)
                         .content("{\"nombre\":\"\"}"))
                 .andExpect(status().isBadRequest())

@@ -19,7 +19,7 @@ import org.junit.jupiter.api.Assertions;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
-import org.springframework.boot.test.mock.mockito.MockBean;
+import org.springframework.test.context.bean.override.mockito.MockitoBean;
 import org.springframework.test.context.jdbc.Sql;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -35,7 +35,7 @@ public class EstadoPeliculaServiceTest {
     // Tras el refactor de la tarea 2.9, EmailService.enviarEmail lanza
     // ExternalServiceException ante fallos SMTP; sin este mock los tests
     // fallarian al intentar conectar a un servidor que no existe.
-    @MockBean
+    @MockitoBean
     private EmailService emailService;
 
     @Autowired
