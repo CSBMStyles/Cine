@@ -101,6 +101,8 @@ Available only when working in this repository. Resolved by OpenCode from the pr
 ### Supporting Skills (in `.agents/skills/`)
 
 - `clean-code` — Apply readable names, small responsibilities, explicit error handling, and testable design to code-facing tasks; includes surgical scope and goal-driven execution (Karpathy guidelines) and the subordinate Ponytail reuse ladder (clean-code section 11)
+- `converge` — Read-only post-implementation gap audit of current code against a Notion task/requirement acceptance criteria; classifies gaps (`missing`, `partial`, `contradicts`, `unrequested`) and proposes follow-up tasks for Tareas Proyecto Cine. Adapted from GitHub Spec Kit's converge flow (MIT).
+- `bug-fix` — Assess, make a scoped fix with regression test, and verify reported defects with evidence and an explicit `verified | partial | failed` verdict. Adapted from GitHub Spec Kit's bug-fixing extension (MIT).
 
 ### Task Refinement Policy
 
@@ -108,6 +110,8 @@ Available only when working in this repository. Resolved by OpenCode from the pr
 - Use `council` for dependency order, security, financial integrations, external services, deployment, and disputed scope; council members are read-only unless explicitly authorized.
 - Use `clean-code` when refining implementation tasks and acceptance criteria for Java or frontend code.
 - Use `code-review` before a manual commit to check a diff against repo standards (Standards) and the linked Notion requirement/spec (Spec); report conflicts instead of resolving them silently.
+- Use `converge` after implementing a task and before marking it complete or opening a PR; unresolved Critical/High gaps become follow-up Notion tasks only with approval.
+- Use `bug-fix` for reported defects; require a regression test and an explicit `verified | partial | failed` verdict before claiming the bug is fixed.
 - Use Context7 for current library/framework/API documentation, Exa for broad source discovery, and Firecrawl for reading known source pages.
 - Preserve completed Notion tasks. Do not mark tasks complete from prose alone; require code, test, and commit evidence.
 - Require explicit user approval before bulk Notion mutations, schema changes, or task deletion.

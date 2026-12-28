@@ -1,6 +1,6 @@
 ---
 name: notion-task-refiner
-description: Refines and synchronizes UniCine engineering tasks in Notion using repository evidence, Graphify, code analysis, and external documentation. Use when auditing, creating, splitting, estimating, or updating tasks in the Tareas Proyecto Cine database.
+description: Refines and synchronizes UniCine engineering tasks in Notion using repository evidence, Graphify, code analysis, and external documentation. Applies a requirements-quality checklist and bounded clarification before implementation-ready tasks. Use when auditing, creating, splitting, estimating, or updating tasks in the Tareas Proyecto Cine database.
 ---
 
 # UniCine Notion Task Refiner
@@ -84,6 +84,25 @@ Run this loop until the candidate task passes all gates:
 13. **Apply**: after approval, update only the intended pages in small batches.
 14. **Reconcile**: query the database again, fetch changed pages, compare properties and content, and report remaining conflicts.
 
+## Requirements Quality Gate
+
+Before a task can pass Definition of Ready, review its requirements as "unit tests for the spec" (adapted from GitHub Spec Kit checklist/clarify, MIT v1.5.1). A checked item means the requirement-quality criterion was reviewed, not that implementation is complete.
+
+- **Completeness**: one bounded outcome, scope, explicit non-goals, dependencies, and assumptions.
+- **Clarity**: no vague adjectives ("fast", "secure", "user-friendly"); each term has an observable meaning or a measurable threshold.
+- **Testability**: every acceptance criterion maps to an observable Given/When/Then or a concrete verification command.
+- **Failure and edge paths**: invalid input, duplicates, empty states, concurrency, timeouts, retries, rollback, validation and status codes where relevant.
+- **Security and authorization**: roles/ownership, input validation, secret handling, sensitive data exposure, rate limits when relevant.
+- **Consistency**: no contradiction with the canonical requirement (`RF-*`, `RNF-*`, `RN-*`, `RC-*`), `AGENTS.md`, `SPEC.md`, or existing tasks; report conflicts instead of resolving them silently.
+- **External contracts**: API path, request/response, pagination, provider behavior, and source URL for external behavior that affects scope.
+- **Verification**: exact tests/commands and an estimate that includes them.
+
+If an item is unknown, record it under assumptions/unknowns and mark the task `No lista` or create a focused discovery task; never hide uncertainty in an estimate.
+
+### Clarify (bounded)
+
+If material ambiguity survives the checklist, ask at most **five** targeted questions in one batch before slicing. Each question states the ambiguity, why the answer changes scope/contract/acceptance, and reasonable options if they exist. After the user answers, update the task's assumptions/scope/acceptance and re-run the checklist. Repeat only for new material ambiguity; avoid open-ended questionnaires.
+
 ## Split Rules
 
 Split a task when any of these are true:
@@ -163,7 +182,8 @@ Do not mark a task complete from its title or page text alone. Require the relev
 - migration or configuration evidence when applicable;
 - external integration test or stub evidence;
 - commit or PR URL when the user provides it;
-- documentation updated when the task changes a public contract.
+- documentation updated when the task changes a public contract;
+- for non-trivial tasks, a `converge` report against the task/requirement acceptance criteria with no unresolved Critical/High gaps (or a user-approved waiver recorded).
 
 Completed pages are preserved. Only correct non-invasive metadata or append evidence when explicitly requested.
 
@@ -208,6 +228,7 @@ End every refinement with:
 - completed pages preserved;
 - new or split task IDs;
 - dependency and readiness changes;
+- requirements-quality checklist result and any unresolved clarification questions;
 - research sources used;
 - verification query or fetch result;
 - unresolved blockers and recommended next task;
