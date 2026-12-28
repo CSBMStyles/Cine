@@ -43,6 +43,8 @@ Los reportes locales quedan en `build/security/` (Semgrep SARIF y Gitleaks JSON)
 ## Estado conocido
 
 - `npm audit` reporta 7 vulnerabilidades moderadas en dependencias de desarrollo de la cadena `typescript-eslint@8.72.2`; el umbral de CI es `high`, así que no bloquean. Actualizar cuando Angular ESLint publique una versión compatible.
+- Dependency-Check suprime temporalmente `CVE-2026-144292` y `CVE-2026-140391` (DOMPurify 3.4.17 embebido en `swagger-ui` 5.36.0, última versión disponible) hasta el 2027-02-28 mediante `config/dependency-check-suppressions.xml`. Swagger UI está deshabilitado en producción y su uso de DOMPurify no activa `SAFE_FOR_TEMPLATES`; retirar la supresión al publicar un `swagger-ui` con DOMPurify ≥ 3.5.0.
+- Spring Boot DevTools se retiró de las dependencias para evitar el falso positivo de CPE `CVE-2022-31691` (afecta a Spring Tools/IDE, no a DevTools) y porque no se usa en producción.
 - Gitleaks ignora la clave fija de prueba de `JwtServicioTest` mediante `.gitleaks.toml`; no es un secreto real.
 - `.agents/` (scripts de skills de terceros) y `.github/workflows/opencode.yml` (acción `@latest` preexistente) quedan excluidos del SAST en `.semgrepignore`.
 - La revisión manual de código sigue en `security-review`; estos controles la complementan, no la reemplazan.
