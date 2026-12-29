@@ -36,8 +36,9 @@ All commit messages must be written in English, following the convention defined
 - Format: `<type>(<optional scope>): <imperative description>`
 - Allowed types: `feat`, `fix`, `test`, `refactor`, `chore`, `docs`, `style`, `perf`, `build`, `ci`
 - Do not mix Spanish and English in commit messages.
-- Commits must be made manually by the user (`/auto-commits` disabled).
-- The assistant can suggest the right moment and a concrete commit message, but must not run `git commit`, `git push`, or any other git mutation without explicit user approval.
+- By default commits are made manually by the user (`/auto-commits` disabled).
+- The assistant can suggest the right moment and a concrete commit message, and must not run `git commit`, `git push`, or any other git mutation without explicit user approval.
+- When the user explicitly asks to upload/publish changes (for example, "sube los cambios"), interpret it as approval for the complete flow: verify branch and status, stage only the intended files with explicit paths, commit in English with the conventional message, push the branch (setting upstream with `-u` if needed), and report the commit hash and push result. Never force-push and never include unrelated changes.
 
 Example:
 ```
