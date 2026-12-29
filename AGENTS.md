@@ -10,17 +10,21 @@ Rules:
 
 ## safety-backup
 
-Before modifying any files in this repository, always create a safety backup of the current working tree:
+Before modifying any files in this repository, protect the current working tree without leaving work stranded across sessions:
 
-- Inspect the repository state with `git status --short` and `git diff --stat`
+- Inspect the repository state with `git status --short`, `git diff --stat` and `git stash list`
+- Prefer a dedicated worktree per session or task (`git worktree add ../Cine-<tarea> -b <rama>`) when another session may be active; do not share a working tree between parallel sessions
 - If there are uncommitted changes (staged, unstaged, or untracked), stash them with:
   `git stash push -m "pre-opencode-backup: <timestamp>"`
   - **WARNING:** Do NOT use `--include-untracked` by default, as it stashes untracked files (like image folders, data directories) and removes them from the working tree. Only use `--include-untracked` if the user explicitly requests it or if the untracked files are safe to stash.
   - **ALWAYS** update the agent's todo (using `todowrite` tool) when working on image-related tasks, either during or after completing the work. Ensure image upload progress and folder status are documented in the task tracking.
 - If a stash from an earlier backup in this session already exists, create a new one instead of overwriting
+- Never use `git stash` as a handoff between sessions. If a stash was created in this session, restore it with `git stash pop` before closing once your own changes are committed, unless the user explicitly asked to leave it pending
+- If a stash must remain pending, report at close: `stash@{n}`, base branch, affected files and reason; do not commit or switch branches on top of it without restoring it
+- When committing, stage only explicit paths (`git add <file>...`), never `git add -A` or `git add .` while foreign changes may exist; verify `git status --short` and `git stash list` before closing
 - Verify the working tree is clean before proceeding with any modifications
 - **NEVER** delete or remove user files without explicit permission. Do not assume a file is "temporary" or "disposable" just because it was created during a test or session. Always ask the user before deleting any file they own.
-- After completing the requested changes, summarize what was modified and remind the user how to revert:
+- After completing the requested changes, summarize what was modified and how to revert or restore:
   - `git stash list` to view backups
   - `git stash pop` to restore the previous state
   - `git checkout stash@{0} -- <file>` to restore a specific file
