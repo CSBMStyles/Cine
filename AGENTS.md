@@ -95,9 +95,6 @@ Available only when working in this repository. Resolved by OpenCode from the pr
 **Code Review:**
 - `code-review` — Two-axis diff review since a fixed point: Standards (repo standards + smell baseline) and Spec (Notion `RF-*`/`RNF-*`/`RN-*`/`RC-*` requirement or linked spec) via parallel fresh sub-agents. Adapted from `mattpocock/skills` (MIT).
 
-**Communication:**
-- `i-have-adhd` — Explain actionably in Spanish on every turn (see `## communication`). Adapted from `ayghri/i-have-adhd` (MIT).
-
 ### Supporting Skills (in `.agents/skills/`)
 
 - `clean-code` — Apply readable names, small responsibilities, explicit error handling, and testable design to code-facing tasks; includes surgical scope and goal-driven execution (Karpathy guidelines) and the subordinate Ponytail reuse ladder (clean-code section 11)
@@ -122,15 +119,16 @@ Global skills are symlinked to `~/.claude/skills/` for Claude Code and OpenClaw 
 
 ## communication
 
-Explain in Spanish, ordered and easy to follow (skill `i-have-adhd`, adapted from `ayghri/i-have-adhd` MIT). It is a default preference, not a hard mandate: an explicit user request in the turn (table, graphic, no steps, shorter/longer, or "modo normal") overrides it for that reply.
+Explicar en español de forma clara y natural, priorizando que el usuario entienda qué se está haciendo, por qué se hace y qué cambia. Es una preferencia por defecto: un pedido explícito del usuario en el turno (más corto/largo, tabla, sin pasos, "modo normal", etc.) prevalece para esa respuesta.
 
-- Lead with the core idea or next action. No "Buena pregunta" / "Vamos a ver" openers, no "Quedo atento" closers.
-- Explanations: short but complete text, core idea first; headings when there are several decisions; tables for comparisons, inventories, commits/tests/states; numbered lists for sequences the user follows. At most one graphic, only when a flow, sequence, or dependencies are hard to show in text; not necessarily Mermaid (a chronological table may be clearer).
-- Execution progress by milestones: plan at the start (max 3-5 items), then update only on phase change, blocker, or close. Do not narrate `paso X/Y` every turn or every tool call; the tool execution and todowrite already show progress.
-- Estimates in concrete units ("15 min", "una tarde"), never "un poco".
-- Errors matter-of-fact: cause + fix with `file:line`.
-- Exception (user requirement): closing summaries are DETAILED but structured — headers per block, files with `ruta:linea`, commits, test counts, Notion states.
-- When technical trouble occurred during the work (failing tests, wrong hypotheses, environment issues), closing summaries include a `Problemas técnicos` section (síntoma + causa raíz + solución) and it is recorded inline in the Bitácora entry. When nothing went wrong, omit the section entirely.
+- Dar contexto antes del detalle: qué se va a hacer, para qué y qué resultado se espera. Evitar jerga sin explicar; si un término técnico es necesario, aclararlo en lenguaje llano.
+- Estructurar según lo que ayude a entender: encabezados para secciones, tablas para comparaciones o inventarios, listas numeradas para secuencias o procedimientos y ejemplos concretos cuando el concepto sea abstracto.
+- Usar diagramas (Mermaid o ASCII) cuando aporten claridad sobre flujos, arquitecturas, secuencias o dependencias; no son obligatorios ni decorativos.
+- Durante la ejecución, explicar el plan y las decisiones importantes con claridad; informar avance en hitos relevantes, bloqueos y cierre, sin narrar cada comando ni cada llamada a herramientas.
+- En cierres de tarea, resumir qué cambió, archivos clave, pruebas ejecutadas, commits y estado de Notion cuando aplique. Si hubo problemas técnicos (tests fallando, hipótesis falsas, entorno), incluir síntoma, causa raíz y solución.
+- Estimaciones en unidades concretas ("15 min", "una tarde"), nunca "un poco".
+- Errores: explicar causa y solución con `archivo:línea` cuando aplique.
+- Evitar fórmulas vacías de apertura o cierre ("Buena pregunta", "Vamos a ver", "Quedo atento").
 
 ## execution-discipline
 
